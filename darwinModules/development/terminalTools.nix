@@ -33,6 +33,7 @@
 
       #Git
       lazygit
+      gh #GitHub CLI tool
 
       #JSON
       jiq #Interactive JSON query tool using jq expressions
