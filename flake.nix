@@ -11,9 +11,6 @@
 
     determinate.url = "https://flakehub.com/f/DeterminateSystems/determinate/0.1";
     nix-homebrew.url = "github:zhaofengli-wip/nix-homebrew";
-    devenv.url = "github:cachix/devenv/latest";
-    devenv.inputs.nixpkgs.follows = "nixpkgs";
-    flake-utils.url = "github:numtide/flake-utils";
     gitignore.url = "github:hercules-ci/gitignore.nix";
     mac-app-util.url = "github:hraban/mac-app-util";
     lazyvim = {
@@ -22,7 +19,7 @@
     };
   };
 
-  outputs = { self, nixpkgs, nix-darwin, home-manager, determinate, nix-homebrew, mac-app-util, devenv, flake-utils, gitignore, ... }@inputs:
+  outputs = { self, nixpkgs, nix-darwin, home-manager, determinate, nix-homebrew, mac-app-util, gitignore, ... }@inputs:
   let
 
     # tmux 3.4 introduced an OSC 10/11 colour-query feature that, on tmux 3.5a,
@@ -157,27 +154,5 @@
         user = "emilio";
       };
     };
-  } //
-  flake-utils.lib.eachDefaultSystem (system:
-    let
-      pkgs = import nixpkgs {
-        inherit system;
-        config.allowUnfree = true;
-      };
-
-      # Import devenv profiles with required arguments
-      profiles = import ./devenv/profiles.nix {
-        inherit (pkgs) lib;
-        inherit pkgs;
-      };
-
-    in {
-      devShells = {
-        djangoReactStack = devenv.lib.mkShell {
-          inherit inputs pkgs;
-          modules = [ profiles.djangoReactStack ];
-        };
-      };
-    }
-  );
+  };
 }
