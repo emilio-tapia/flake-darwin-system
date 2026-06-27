@@ -35,22 +35,6 @@ in
 
       (pip.toPythonApplication pip.dirsearch)
 
-      # dhv: bloqueado porque `textual-fspicker` no está en nixpkgs 25.05.
-      # Para habilitarlo: empaquetar textual-fspicker como subderivación
-      # (buildPythonPackage) o migrar a uv2nix.
-      # (mkPythonAppFromGitHub {
-      #   name = "dhv";
-      #   version = "0.5.0";
-      #   owner = "davep";
-      #   hash = lib.fakeHash;
-      #   buildSystem = [ pip.uv-build ];
-      #   deps = with pip; [
-      #     textual
-      #     textual-fspicker
-      #     xdg-base-dirs
-      #   ];
-      # })
-
       # ---------- GO (plantilla) ----------
       # (pkgs.buildGoModule rec {
       #   pname = "tinifier";
