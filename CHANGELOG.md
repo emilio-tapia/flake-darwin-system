@@ -6,6 +6,20 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ## [Unreleased]
 
+## [1.5.0] — 2026-06-27
+
+### Added
+- Sistema de documentación `docs/` con tres catálogos: `runbooks/` (CLI/TUI, agrupados por el archivo `.nix` que los declara), `web-tools/` (herramientas web online, por propósito) y `apps/` (apps GUI, por propósito). Cada carpeta tiene un README índice y cada herramienta una ficha con frontmatter; las facetas (fuente, lenguaje, host, precio) van como tags, no como carpetas
+- Atajo `webtool`: función zsh en `programs.zsh.initContent` (ambos hosts) que lista las herramientas web del catálogo vía fzf (leyendo `name:`/`url:` del frontmatter) y abre la elegida en el navegador
+- Cask `handy` (speech-to-text de cjpais) en m4Pro
+- Fichas iniciales: runbooks de `dirsearch` y `ast-grep`; web-tools de exploradores AST/bytecode (Python Bytecode & AST Explorer, astexplorer.net, ast-explorer.dev) y `zperiod` (química); app `handy`
+
+### Changed
+- Skill `nix-expert` ampliada con la sección «Documentation & Catalogs», la regla de taxonomía (carpetas por propósito, facetas como tags) y la convención de invocar las apps de Nix como comando (no `python3 X.py`)
+
+### Removed
+- Bloque comentado de `dhv` en `darwinModules/development/customPackages.nix` (bloqueado por `textual-fspicker`, no disponible en nixpkgs 25.05)
+
 ## [1.4.0] — 2026-06-04
 
 ### Fixed
