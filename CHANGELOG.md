@@ -8,6 +8,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ### Added
 - Índice maestro `docs/README.md` que enlaza todas las secciones de documentación (runbooks, web-tools, apps, changelog, code-review) e incluye la guía de dónde documentar cada herramienta
+- Catálogo de apps GUI completado: categorías `media`, `design`, `development`, `communication`, `utilities`, `browsers`, `finance` (más `productivity`) con el inventario completo de las tres fuentes (Homebrew casks, Mac App Store y Nix `desktopApps.nix`); fichas dedicadas para `docker-desktop`, `dbeaver` y `appcleaner` (notas nix-vs-cask)
+
+### Changed
+- Eliminado el devShell `djangoReactStack` roto de `flake.nix` (importaba `./devenv/profiles.nix`, ruta inexistente) y los inputs `devenv` y `flake-utils` que solo usaba ese devShell
 
 ## [1.5.0] — 2026-06-27
 

@@ -58,13 +58,13 @@ tags: [speech-to-text, dictation]
 | Categoría | Qué incluye | Índice |
 |-----------|-------------|--------|
 | productivity | Notas, dictado, snippets, calendario… | [productivity/](productivity/README.md) |
-| media | Vídeo/audio: reproductores, edición, conversión | *(pendiente)* |
-| design | Figma, fuentes, iconos… | *(pendiente)* |
-| development | IDEs, DB, API clients, contenedores, modelado | *(pendiente)* |
-| communication | Slack, Teams, WhatsApp, correo… | *(pendiente)* |
-| utilities | Limpieza, transferencia de archivos, torrents, drive | *(pendiente)* |
-| browsers | Navegadores | *(pendiente)* |
-| finance | TradingView… | *(pendiente)* |
+| media | Vídeo/audio: reproductores, edición, conversión | [media/](media/README.md) |
+| design | Figma, fuentes, iconos… | [design/](design/README.md) |
+| development | IDEs, DB, API clients, contenedores, modelado | [development/](development/README.md) |
+| communication | Slack, Teams, WhatsApp, correo… | [communication/](communication/README.md) |
+| utilities | Limpieza, transferencia de archivos, torrents, drive | [utilities/](utilities/README.md) |
+| browsers | Navegadores | [browsers/](browsers/README.md) |
+| finance | TradingView… | [finance/](finance/README.md) |
 
 *(Crea una categoría nueva como subcarpeta con su `README.md`.)*
 
