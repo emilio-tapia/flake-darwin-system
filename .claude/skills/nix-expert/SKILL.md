@@ -41,8 +41,9 @@ darwinModules/
   development/devTools.nix         # Dev packages + PostgreSQL (uses `user` from specialArgs)
   development/cloudTools.nix       # Cloud/infra tools
   development/terminalTools.nix    # Terminal utilities
+  development/customPackages.nix   # Python/Go/npm apps from GitHub not in nixpkgs (gated by customPackages.enable)
   systemDefaults.nix               # macOS system preferences
-  desktopApps.nix                  # GUI desktop applications
+  desktopApps.nix                  # GUI desktop applications (Nix-provided)
   fontPackage.nix                  # Font packages
 home_manager/
   emilio_m4Pro.nix                 # HM config for emilio on m4Pro
@@ -58,6 +59,11 @@ hosts/
   macbookPro/                      # macbookPro host-specific configs
     (same structure)
 devenv/profiles.nix                # devenv shell profiles
+docs/                              # Documentation (see §6)
+  runbooks/<nixfile>/<tool>.md     # Usage guides for CLI/TUI tools, grouped by the .nix file that declares them
+  web-tools/<domain>/<cat>/*.md    # Catalog of online web tools (by purpose)
+  apps/<category>/*.md             # Catalog of GUI apps (by purpose; source as frontmatter)
+  changelog/vX.Y.Z.md              # Versioned changelog entries
 ```
 
 ---
@@ -84,6 +90,12 @@ devenv/profiles.nix                # devenv shell profiles
 - Not all packages from `nixpkgs-unstable` exist in `nixpkgs-25.05-darwin`. Always verify before adding. Common missing packages: `claude-monitor`, `claude-code-router`, `lazyssh`.
 - `percollate` depends on chromium which is NOT available on `aarch64-darwin`. Comment with explanation if needed.
 - When a package is unavailable, prefer commenting it out with a note over adding overlays or homebrew workarounds, unless the user requests otherwise.
+
+### Custom packages (`customPackages.nix`) & invoking Nix apps
+- `darwinModules/development/customPackages.nix` packages apps **not in nixpkgs/homebrew** from source (Python/Go/npm via GitHub). Gated by `customPackages.enable`. Helper `mkPythonAppFromGitHub` builds Python apps with `buildPythonApplication` (pyproject); `buildGoModule`/`buildNpmPackage` templates are kept commented as references.
+- For Python apps already in nixpkgs, use `pkgs.python3Packages.toPythonApplication pkgs.python3Packages.<name>` (e.g. `dirsearch`).
+- **Nix-installed apps are commands, not scripts.** A packaged app installs a *wrapped executable* in `PATH` (`/run/current-system/sw/bin/<tool>`) with its own bundled interpreter/deps. Run it as `dirsearch -u …`, NEVER `python3 dirsearch.py` (that looks for a literal file in CWD and fails). The `python3 X.py` form only applies to a hand-cloned repo. Same idea for any packaged tool — invoke the command.
+- When a custom package is blocked by a missing transitive dep (e.g. `dhv` needs `textual-fspicker`, absent in 25.05), comment it out with a note rather than forcing it.
 
 ### Anti-patterns to avoid
 - **`with lib;`** at module top level is an anti-pattern — pollutes scope and hides where functions come from. Use `lib.mkIf`, `lib.mkEnableOption`, etc. explicitly.
@@ -162,6 +174,33 @@ Follow existing patterns in `darwinModules/`:
 - `nix flake lock --update-input <name>` updates one input
 - After updating, run `darwin-rebuild switch` to verify
 - Check for breaking changes in release notes
+
+---
+
+## 6. Documentation & Catalogs (`docs/`)
+
+The repo documents its tooling under `docs/`. Three catalogs, each a different
+purpose — pick the right one when documenting a tool:
+
+| Catalog | For | Layout |
+|---------|-----|--------|
+| `docs/runbooks/` | **CLI / TUI / terminal** tools installed by Nix (how to *use* them: flags, recipes) | grouped by the **`.nix` file** that declares the tool: `runbooks/<nixfile>/<tool>.md` (e.g. `runbooks/devTools/ast-grep.md`) |
+| `docs/web-tools/` | **Online web tools** (no install, browser only) | by **purpose**: `web-tools/<domain>/<category>/<tool>.md` (e.g. `web-tools/development/ast-bytecode/astexplorer.md`) |
+| `docs/apps/` | **GUI desktop apps** (cask / MAS / Nix) | by **purpose**: `apps/<category>/<app>.md` (e.g. `apps/productivity/handy.md`) |
+
+### Core taxonomy rule (web-tools & apps)
+**Folders are by purpose; facets are frontmatter tags, NOT folders.**
+- Facets = `source` (homebrew-cask | mas | nix), `host`, `languages`, `type`, `price`.
+- Reason: one purpose spans multiple sources/languages (video player: IINA is a cask, VLC is nix). A `source/` or `language/` folder fragments a single purpose across trees, and a multi-language tool (e.g. astexplorer.net) would have no single home.
+- Runbooks are the exception — they ARE grouped by source (`.nix` file), because a CLI runbook is tied to the module that declares it.
+
+### Conventions
+- Every folder (domain/category) has a `README.md` = index table of its contents.
+- Every tool/app = one `.md` with **YAML frontmatter** + a short body (what it is, why, how to use, where it's declared). Keep bodies short for self-explanatory items.
+- Frontmatter keys: `name`, `url`/`homepage`, `domain`/`category`, `type`, `source`, `host`, `price`, `signup`, `tags`.
+- The `webtool` zsh function (in `programs.zsh.initContent`, both hosts) reads `name:`/`url:` from every web-tools `.md` and fuzzy-opens the chosen one (`fzf` → `open`). Keep `url:` accurate; override the catalog path with `$WEBTOOLS_DIR`.
+- New tool → add its `.md`, then a row to its category `README.md`. New category/domain → create the folder + its `README.md` and link it from the parent index.
+- Changelog lives in `docs/changelog/vX.Y.Z.md` (semver; `feat`/`fix`/`docs` header). Add an entry for user-facing changes.
 
 ---
 
