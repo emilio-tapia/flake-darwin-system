@@ -147,7 +147,24 @@
         }
         zle -N fzf-dir-widget
         bindkey '^F' fzf-dir-widget
-        
+
+        # Web-tools catalog launcher: fuzzy-pick a tool from docs/web-tools and
+        # open its URL in the default browser. Reads name:/url: from each .md's
+        # YAML frontmatter; override the catalog path with $WEBTOOLS_DIR.
+        webtool() {
+          local dir="''${WEBTOOLS_DIR:-$HOME/.config/nix-darwin/docs/web-tools}"
+          local line url name u f
+          line=$(
+            for f in "$dir"/**/*.md(.N); do
+              name=$(${pkgs.gnugrep}/bin/grep -m1 '^name:' "$f" | ${pkgs.gnused}/bin/sed 's/^name:[[:space:]]*//')
+              u=$(${pkgs.gnugrep}/bin/grep -m1 '^url:' "$f" | ${pkgs.gnused}/bin/sed 's/^url:[[:space:]]*//')
+              [[ -n "$u" ]] && printf '%s\t%s\n' "$name" "$u"
+            done | ${fzfCmd} --with-nth=1 --delimiter='\t' --prompt='web-tool> '
+          )
+          url=''${line##*$'\t'}
+          [[ -n "$url" ]] && open "$url"   # open -a "Google Chrome" "$url" para forzar Chrome
+        }
+
 
         # Atuin-FZF integration with error handling
         _atuin_search_fzf() {
