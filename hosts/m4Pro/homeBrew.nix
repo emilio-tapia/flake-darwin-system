@@ -52,6 +52,7 @@
         "docker-desktop"
         "losslesscut"
         "handbrake-app"
+        "handy" # speech-to-text / dictado (cjpais, handy.computer)
         # "wezterm" # installed by nix (programs.wezterm)
       ];
 
