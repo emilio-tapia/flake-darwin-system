@@ -6,6 +6,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- Índice maestro `docs/README.md` que enlaza todas las secciones de documentación (runbooks, web-tools, apps, changelog, code-review) e incluye la guía de dónde documentar cada herramienta
+
 ## [1.5.0] — 2026-06-27
 
 ### Added
