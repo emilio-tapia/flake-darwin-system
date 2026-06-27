@@ -82,10 +82,51 @@ El campo `url:` es lo que hace posible el atajo `webtool` de abajo.
 
 ---
 
-## (Opcional) Atajo `webtool` con fzf
+## Atajo `webtool` (fzf) — guía de uso
 
-Función zsh que lista todas las herramientas del catálogo (leyendo `name:`/`url:`
-del frontmatter), te deja filtrar con fzf y abre la elegida en el navegador:
+`webtool` es una función zsh **ya activa en ambos hosts** (gestionada en
+home-manager → `programs.zsh.initContent`) que lista todas las herramientas de
+este catálogo y abre la que elijas en el navegador. Así no memorizas URLs.
+
+### Uso
+
+1. En una terminal **nueva** (o tras `exec zsh`), escribe y pulsa Enter:
+   ```bash
+   webtool
+   ```
+2. Aparece un selector fzf con los **nombres** de las herramientas (campo `name`
+   del frontmatter). Teclea para filtrar (búsqueda difusa):
+   - `ast` → los exploradores AST/bytecode
+   - `zper` o `quim` → Zperiod
+3. **Enter** sobre la resaltada → abre su `url:` en el navegador por defecto.
+4. **Esc** / **Ctrl-C** → salir sin abrir nada.
+
+### Teclas dentro de fzf
+
+| Tecla | Acción |
+|-------|--------|
+| escribir | filtra (fuzzy) |
+| `'palabra` | fuerza match **exacto** de "palabra" |
+| ↑ / ↓ · Ctrl-J / Ctrl-K | mover la selección |
+| Enter | abrir la herramienta seleccionada |
+| Esc · Ctrl-C · Ctrl-G | cancelar |
+
+### Detalles útiles
+
+- **Qué lista:** todo `.md` bajo `docs/web-tools/` que tenga `url:` en el
+  frontmatter. Los `README.md` de índice no tienen `url:`, así que se ignoran solos.
+- **Añadir una herramienta al selector:** crea su ficha con `name:` y `url:` (ver
+  [frontmatter](#frontmatter-de-cada-herramienta)). Aparece al instante, sin
+  reconstruir nada (lee los `.md` en vivo).
+- **Otro catálogo:** exporta `WEBTOOLS_DIR=/ruta` antes de llamar a `webtool`
+  (por defecto `~/.config/nix-darwin/docs/web-tools`).
+- **Forzar Chrome** en vez del navegador por defecto: en la definición cambia
+  `open "$url"` por `open -a "Google Chrome" "$url"`.
+
+### Definición (referencia)
+
+Vive en `home_manager/emilio_m4Pro.nix` y `home_manager/admin_macbookPro.nix`
+(`programs.zsh.initContent`):
 
 ```bash
 webtool() {
@@ -102,5 +143,3 @@ webtool() {
   [[ -n "$url" ]] && open "$url"   # open -a "Google Chrome" "$url" para forzar Chrome
 }
 ```
-
-Iría en `programs.zsh` (home-manager). No está activo todavía.
