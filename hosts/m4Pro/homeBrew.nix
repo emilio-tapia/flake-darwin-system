@@ -39,21 +39,26 @@
         "omnidisksweeper"
         "transmission"
         "android-file-transfer"
+        "android-platform-tools" # adb / fastboot (instalado a mano el 2026-07-03, declarado aquí para que cleanup no lo borre)
         "focusrite-control"
         "rightfont"
         "sf-symbols"
-        "sourcetree"
+        # "sourcetree"
         "camunda-modeler"
         "cool-retro-term"
         # "dbeaver-community" # installed by nix
-        "tradingview"
+        # "tradingview"
         # "appcleaner" # installed by nix
         "obsidian"
         "docker-desktop"
-        "losslesscut"
-        "handbrake-app"
+        # "losslesscut"
+        # "handbrake-app"
         "handy" # speech-to-text / dictado (cjpais, handy.computer)
         # "wezterm" # installed by nix (programs.wezterm)
+        "typewhisper"
+        "royal-tsx"
+        "advanced-renamer"
+        "qlmarkdown"
       ];
 
       caskArgs = {
