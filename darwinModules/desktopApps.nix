@@ -10,9 +10,9 @@
       vlc-bin             # Media player
     #   firefox         # Web browser
       thunderbird     # Email client
-      dbeaver-bin         # Universal database tool _ version 24.3
+      # dbeaver-bin         # Universal database tool _ version 24.3
       # brave
-      slack
+      # slack
       audacity
       # bitwarden-desktop
     #   bitwarden-cli
