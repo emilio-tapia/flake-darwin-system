@@ -52,6 +52,9 @@
       eza #Modern, maintained replacement for ls
       # percollate #tool to turn web pages into readable PDF, EPUB, HTML, or Markdown docs (depends on chromium, not available on aarch64-darwin)
       # lazyssh #Terminal-based SSH manager (not yet in nixpkgs-25.05, only unstable)
+      # certificate-ripper #CLI tool to extract server certificates
+      # gocryptfs #Encrypted overlay filesystem written in Go
+
     ];
 
 
