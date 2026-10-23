@@ -21,6 +21,11 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 ### Removed
 - Casks `sourcetree`, `tradingview`, `losslesscut` y `handbrake-app` comentados en m4Pro (siguen en macbookPro salvo `tradingview`)
 
+### Fixed
+- `darwin-rebuild switch` fallaba con Homebrew 7.0 (`Calling the --cleanup switch is disabled!`): nix-darwin 25.05 sigue pasando `--cleanup` con `cleanup = "zap"`. Ambos hosts usan ahora `cleanup = "none"` + `extraFlags = [ "--zap" "--force-cleanup" ]`, el mismo comando que genera nix-darwin 26.05 (la limpieza con zap se mantiene). Volver a `cleanup = "zap"` al subir a 26.05
+- Los taps de terceros (`gromgit/brewtils`, `domcyrus/rustnet`, `mikalv/mcdu`) perdían la confianza una y otra vez porque `~/.homebrew/trust.json` desaparecía. Ahora el Brewfile declara `tap "<user>/<repo>", trusted: true` (generado vía `homebrew.extraConfig` a partir de los `brews` con nombre completo) y `brew bundle` los vuelve a confiar en cada switch; ya no hace falta `brew trust` a mano para fórmulas
+- Runbook de Homebrew actualizado con ambos cambios y con la solución al error de Full Disk Access al hacer zap de un cask
+
 ## [1.5.0] — 2026-06-27
 
 ### Added
