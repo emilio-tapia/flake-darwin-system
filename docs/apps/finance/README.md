@@ -4,4 +4,5 @@ Mercados, trading, finanzas. Ver la [taxonomía general](../README.md#taxonomía
 
 | App | Fuente | Host | Para qué | Ficha |
 |-----|--------|------|----------|-------|
-| TradingView | cask | m4Pro | Gráficos y análisis de mercados | — |
+
+*(Sin apps activas: el cask `tradingview` está comentado en `hosts/m4Pro/homeBrew.nix`.)*

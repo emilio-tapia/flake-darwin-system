@@ -64,7 +64,7 @@ tags: [speech-to-text, dictation]
 | communication | Slack, Teams, WhatsApp, correo… | [communication/](communication/README.md) |
 | utilities | Limpieza, transferencia de archivos, torrents, drive | [utilities/](utilities/README.md) |
 | browsers | Navegadores | [browsers/](browsers/README.md) |
-| finance | TradingView… | [finance/](finance/README.md) |
+| finance | Mercados, trading *(sin apps activas)* | [finance/](finance/README.md) |
 
 *(Crea una categoría nueva como subcarpeta con su `README.md`.)*
 
