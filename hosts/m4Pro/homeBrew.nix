@@ -29,8 +29,8 @@
       # };
 
       casks = [
-        "iina"
-        "httpie-desktop"
+        # "iina"
+        # "httpie-desktop"
         "bruno"
         # "dbschema" # app runtime error in intel
         "cursor"
@@ -47,7 +47,7 @@
         "sf-symbols"
         # "sourcetree"
         "camunda-modeler"
-        "cool-retro-term"
+        # "cool-retro-term"
         # "dbeaver-community" # installed by nix
         # "tradingview"
         # "appcleaner" # installed by nix
