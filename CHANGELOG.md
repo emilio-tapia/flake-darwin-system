@@ -9,9 +9,17 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 ### Added
 - Índice maestro `docs/README.md` que enlaza todas las secciones de documentación (runbooks, web-tools, apps, changelog, code-review) e incluye la guía de dónde documentar cada herramienta
 - Catálogo de apps GUI completado: categorías `media`, `design`, `development`, `communication`, `utilities`, `browsers`, `finance` (más `productivity`) con el inventario completo de las tres fuentes (Homebrew casks, Mac App Store y Nix `desktopApps.nix`); fichas dedicadas para `docker-desktop`, `dbeaver` y `appcleaner` (notas nix-vs-cask)
+- Casks en m4Pro: `typewhisper` (dictado con IA), `royal-tsx` (conexiones remotas), `advanced-renamer` (renombrado por lotes), `qlmarkdown` (preview de Markdown en Quick Look) y `android-platform-tools` (`adb`/`fastboot`, instalado a mano y ahora declarado para que el cleanup no lo borre)
+- Runbook de flujo `docs/runbooks/homeBrew/agregar-casks-y-brews.md`: cómo añadir o quitar un cask/brew sin romper `darwin-rebuild`, incluido el paso de `brew trust` para taps de terceros
+- Web-tools: nuevo dominio `design` con la categoría `icons` (icons0) y categorías de `development` nuevas: `ui-components` (Evil Buttons, NeonBlade UI, Dot Matrix, Shark UI), `video` (Remocn) y `diagrams` (Mermaid Live Editor)
+- `certificate-ripper` y `gocryptfs` anotados (comentados) en `terminalTools.nix` como herramientas candidatas
 
 ### Changed
 - Eliminado el devShell `djangoReactStack` roto de `flake.nix` (importaba `./devenv/profiles.nix`, ruta inexistente) y los inputs `devenv` y `flake-utils` que solo usaba ese devShell
+- Catálogo de apps GUI sincronizado con los cambios de casks de m4Pro (apps nuevas y hosts corregidos)
+
+### Removed
+- Casks `sourcetree`, `tradingview`, `losslesscut` y `handbrake-app` comentados en m4Pro (siguen en macbookPro salvo `tradingview`)
 
 ## [1.5.0] — 2026-06-27
 
