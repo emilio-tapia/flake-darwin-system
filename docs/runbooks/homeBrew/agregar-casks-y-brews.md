@@ -245,7 +245,7 @@ brew list --formula | grep <nombre>
 Este repo tiene:
 
 ```nix
-onActivation = { cleanup = "zap"; extraFlags = [ "--force-cleanup" ]; };
+onActivation = { cleanup = "none"; extraFlags = [ "--zap" "--force-cleanup" ]; };
 ```
 
 Eso significa que **borrar una línea del `.nix` y hacer switch no sólo
@@ -266,11 +266,18 @@ interactivo).
 
 Si quieres conservar los datos, tienes dos salidas:
 
+(Aunque diga `cleanup = "none"`, **sí limpia y zapea**: es un rodeo porque
+Homebrew 7.0 deshabilitó el flag `--cleanup` que nix-darwin 25.05 genera con
+`cleanup = "zap"`. Los flags manuales producen el mismo comando que nix-darwin
+26.05. Ver la tabla de errores.)
+
 1. **Respáldalos primero** (`~/Library/Application Support/<app>`,
    `~/Library/Preferences/<bundle-id>.plist`) y luego deja que el switch la zapee.
-2. **Baja el nivel de limpieza** para ese switch: `cleanup = "uninstall"`
-   desinstala pero **no** borra la configuración; `cleanup = "none"` no toca nada
-   y limpias tú a mano con `brew bundle cleanup --global --force`.
+2. **Baja el nivel de limpieza** para ese switch: quita `"--zap"` de
+   `extraFlags` (deja sólo `"--force-cleanup"`) y desinstala pero **no** borra la
+   configuración; con `extraFlags = [ ]` no toca nada y limpias tú a mano con
+   `brew bundle cleanup --global --force`. (No uses `cleanup = "uninstall"`/`"zap"`
+   mientras sigas en nix-darwin 25.05: rompen el switch con Homebrew 7.)
 
 ---
 
@@ -427,8 +434,8 @@ conservar, añádelo a `casks`.
 |---------|-------|----------|
 | `Error: Refusing to load formula X from untrusted tap` | Tap de terceros sin confiar (Homebrew 6.0) | Paso 3 → `brew trust --tap <user>/<repo>` |
 | `Error: Cask 'x' is unavailable` / `No available formula` | Nombre mal escrito o renombrado upstream | `brew search <x>` y corrige el `.nix` |
-| `Warning: ... --cleanup ... is deprecated` durante el switch | nix-darwin 25.05 aún pasa el flag `--cleanup`; Homebrew 6.0 prefiere el subcomando `brew bundle cleanup` | **Benigno, ignóralo.** Se arregla solo cuando entre nix-darwin#1787 en un `nix flake update` |
-| `brew bundle` pide `--force` / `--force-cleanup` | Guard de Homebrew 5.1.15 para desinstalar sin confirmación | Ya cubierto por `extraFlags = [ "--force-cleanup" ]` en el `.nix` |
+| `Error: Calling the --cleanup switch is disabled!` durante el switch | Homebrew 7.0 eliminó el flag `--cleanup`; nix-darwin 25.05/25.11 lo siguen pasando con `cleanup = "uninstall"`/`"zap"` (arreglado en 26.05, nix-darwin#1787) | Ya cubierto: `cleanup = "none"` + `extraFlags = [ "--zap" "--force-cleanup" ]`. Al pasar a nix-darwin 26.05, vuelve a `cleanup = "zap"` y quita `extraFlags` |
+| `brew bundle` pide `--force` / `--force-cleanup` | Guard de Homebrew 5.1.15 para desinstalar sin confirmación | Ya cubierto por `"--force-cleanup"` en `extraFlags` |
 | El switch pasa pero la app no está | Homebrew no encontrado → activación lo saltó | `brew --version`; luego `brew list --cask` |
 | Desapareció una app que instalaste a mano | No está en el `.nix` → `cleanup = "zap"` la barrió | Añádela a `casks` si la quieres; ver §5 y el dry-run de `brew bundle cleanup` |
 | `brew info` dice OK pero el switch sigue fallando por trust | `brew info` no valida el trust | Verifica con `brew tap-info` o `brew bundle check --verbose` (§3) |

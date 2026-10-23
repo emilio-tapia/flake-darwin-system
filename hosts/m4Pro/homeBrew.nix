@@ -10,13 +10,15 @@
       enable = true;
       onActivation = {
         autoUpdate = true;
-        cleanup = "zap";
+        # Homebrew 7.0 disabled the `brew bundle --cleanup` switch, which the
+        # nix-darwin 25.05 module still emits for cleanup = "uninstall"/"zap".
+        # Use "none" and pass the flags nix-darwin 26.05 generates instead:
+        # --force-cleanup now performs the cleanup itself (non-interactively),
+        # --zap makes it zap casks. Restore cleanup = "zap" and drop extraFlags
+        # once the nix-darwin input is on 26.05+.
+        cleanup = "none";
         upgrade = true;
-        # Homebrew 5.1+ requires confirmation before running `brew bundle
-        # --cleanup`; without this it aborts asking for --force/--force-cleanup/
-        # $HOMEBREW_ASK. --force-cleanup performs the zap non-interactively
-        # (unlike --force, which also implies --overwrite).
-        extraFlags = [ "--force-cleanup" ];
+        extraFlags = [ "--zap" "--force-cleanup" ];
       };
 
       # brewPrefix = "/opt/homebrew/bin";
