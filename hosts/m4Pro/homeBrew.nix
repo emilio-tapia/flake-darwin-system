@@ -107,6 +107,20 @@
         "WhatsApp Messenger" = 310633997;
         "Mini Calendar" = 1088779979;
       };
+
+      # Homebrew 6+ refuses to load formulae from untrusted third-party taps, and
+      # the imperative `brew trust` store (~/.homebrew/trust.json) keeps getting
+      # wiped. Declaring each tap with `trusted: true` makes `brew bundle` trust
+      # it itself on every activation. nix-darwin 25.05's `taps` option has no
+      # `trusted` field, so emit the lines via extraConfig, derived from the
+      # fully-qualified (user/repo/formula) entries in `brews`.
+      extraConfig = lib.concatMapStrings
+        (tap: ''tap "${tap}", trusted: true'' + "\n")
+        (lib.unique (map
+          (brew: lib.concatStringsSep "/" (lib.take 2 (lib.splitString "/" brew)))
+          (lib.filter
+            (brew: lib.length (lib.splitString "/" brew) == 3)
+            (map (brew: brew.name) config.homebrew.brews))));
     };
   };
 }
