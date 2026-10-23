@@ -61,7 +61,7 @@ El campo `url:` es lo que hace posible el atajo `webtool` de abajo.
 |---------|-------------|--------|
 | development | AST/bytecode, regex, APIs, formatos, conversores… | [development/](development/README.md) |
 | science | Química (tabla periódica, calculadoras), física, mates… | [science/](science/README.md) |
-| design | *(pendiente)* color, tipografía, iconos, gradientes… | — |
+| design | Iconos, *(pendiente: color, tipografía, gradientes…)* | [design/](design/README.md) |
 | ux | *(pendiente)* research, accesibilidad, copy… | — |
 
 *(Añade dominios nuevos como subcarpeta con su `README.md`.)*
