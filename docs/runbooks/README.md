@@ -26,16 +26,23 @@ la de `darwinModules/`:
 docs/runbooks/
 ├── customPackages/   ← tools de darwinModules/development/customPackages.nix
 │   └── dirsearch.md
-└── devTools/         ← tools de darwinModules/development/devTools.nix
-    └── ast-grep.md
+├── devTools/         ← tools de darwinModules/development/devTools.nix
+│   └── ast-grep.md
+└── homeBrew/         ← lo declarado en hosts/<host>/homeBrew.nix
+    └── agregar-casks-y-brews.md
 ```
+
+Además de runbooks de herramientas, esta carpeta admite **runbooks de flujo**:
+procedimientos operativos ligados a un `.nix` concreto (p. ej. cómo añadir algo
+a Homebrew sin romper el `darwin-rebuild`).
 
 ## Índice
 
-| Herramienta | Categoría | Declarada en | Runbook |
-|-------------|-----------|--------------|---------|
+| Herramienta / flujo | Categoría | Declarada en | Runbook |
+|---------------------|-----------|--------------|---------|
 | dirsearch   | Web — fuzzing de rutas/directorios | `customPackages.nix` | [customPackages/dirsearch.md](customPackages/dirsearch.md) |
 | ast-grep    | Dev — búsqueda/refactor por AST | `devTools.nix` | [devTools/ast-grep.md](devTools/ast-grep.md) |
+| Añadir cask / brew | Flujo — instalar apps vía Homebrew (incluye el `brew trust` que rompe el switch) | `homeBrew.nix` | [homeBrew/agregar-casks-y-brews.md](homeBrew/agregar-casks-y-brews.md) |
 
 > ⚠️ Las herramientas ofensivas de esta carpeta son **solo para pruebas
 > autorizadas** (pentest con permiso, CTF, laboratorios propios). Escanear
