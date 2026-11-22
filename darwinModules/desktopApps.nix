@@ -22,13 +22,15 @@
       xld
       # vscode   # ya no lo uso mucho
       teams
-      archi
       # android-studio
       appcleaner
       # camunda-modeler # didn't work intel
       # cool-retro-term # didn't work intel
       pgadmin4
       # davinci-resolve-studio
-    ];
+    ]
+    # Removed from nixpkgs in 25.11 (upstream asked not to be packaged), so it
+    # only exists for hosts still on the legacy 25.05 release (macbookPro).
+    ++ lib.optionals (lib.versionOlder lib.trivial.release "25.11") [ pkgs.archi ];
   };
 }

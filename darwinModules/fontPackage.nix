@@ -11,7 +11,7 @@
       # System Fonts
       dejavu_fonts
       # liberation_ttf
-      ubuntu_font_family
+      (pkgs.ubuntu-classic or pkgs.ubuntu_font_family) # renamed in nixpkgs 25.11
       fira-code
       jetbrains-mono
       source-code-pro

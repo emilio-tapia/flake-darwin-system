@@ -3,15 +3,28 @@
   description = "Emilio Mac Nix-Darwin Flake";
 
   inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-25.05-darwin";
-    nix-darwin.url = "github:nix-darwin/nix-darwin/nix-darwin-25.05";
+    # --- current release: m4Pro (Apple Silicon) ---
+    nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-26.05-darwin";
+    nix-darwin.url = "github:nix-darwin/nix-darwin/nix-darwin-26.05";
     nix-darwin.inputs.nixpkgs.follows = "nixpkgs";
-    home-manager.url = "github:nix-community/home-manager/release-25.05";
+    home-manager.url = "github:nix-community/home-manager/release-26.05";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
+
+    # --- legacy release: macbookPro (Intel, 2015, macOS 12 Monterey) ---
+    # nixpkgs 25.11+ requires macOS 14, so this host can never leave 25.05.
+    # Pinned to exact revisions (not branches): the 25.05 branches are EOL and
+    # `nix flake update` must not move this host.
+    nixpkgs-legacy.url = "github:nixos/nixpkgs/ac62194c3917d5f474c1a844b6fd6da2db95077d";
+    nix-darwin-legacy.url = "github:nix-darwin/nix-darwin/d76299b2cd01837c4c271a7b5186e3d5d8ebd126";
+    nix-darwin-legacy.inputs.nixpkgs.follows = "nixpkgs-legacy";
+    home-manager-legacy.url = "github:nix-community/home-manager/44831a7eaba4360fb81f2acc5ea6de5fde90aaa3";
+    home-manager-legacy.inputs.nixpkgs.follows = "nixpkgs-legacy";
 
     determinate.url = "https://flakehub.com/f/DeterminateSystems/determinate/0.1";
     nix-homebrew.url = "github:zhaofengli-wip/nix-homebrew";
-    gitignore.url = "github:hercules-ci/gitignore.nix";
+    # No `follows` on purpose: both hosts use this module, and following the
+    # 26.05 nixpkgs would build it with a macOS 14 minimum that macbookPro
+    # (macOS 12) cannot run.
     mac-app-util.url = "github:hraban/mac-app-util";
     lazyvim = {
       url = "github:LazyVim/starter";
@@ -19,7 +32,7 @@
     };
   };
 
-  outputs = { self, nixpkgs, nix-darwin, home-manager, determinate, nix-homebrew, mac-app-util, gitignore, ... }@inputs:
+  outputs = { self, nixpkgs, nix-darwin, home-manager, determinate, nix-homebrew, mac-app-util, ... }@inputs:
   let
 
     # tmux 3.4 introduced an OSC 10/11 colour-query feature that, on tmux 3.5a,
@@ -39,6 +52,18 @@
       });
     };
 
+    # Each host builds against one release: a matched nixpkgs / nix-darwin /
+    # home-manager triple. Hosts on different releases share module *files*,
+    # but each file is evaluated against its own host's release.
+    releases = {
+      current = { inherit nixpkgs nix-darwin home-manager; };
+      legacy = {
+        nixpkgs = inputs.nixpkgs-legacy;
+        nix-darwin = inputs.nix-darwin-legacy;
+        home-manager = inputs.home-manager-legacy;
+      };
+    };
+
     # Development tools modules
     devModules = [
       ./darwinModules/development/devTools.nix
@@ -48,9 +73,9 @@
     ];
 
     # Function to create Home Manager configurations
-    mkHomeConfiguration = { system, hostName, user }:
-      home-manager.lib.homeManagerConfiguration {
-        pkgs = import nixpkgs {
+    mkHomeConfiguration = { system, hostName, user, release ? releases.current }:
+      release.home-manager.lib.homeManagerConfiguration {
+        pkgs = import release.nixpkgs {
           inherit system;
           config.allowUnfree = true;
           overlays = [ tmuxPin ];
@@ -58,17 +83,14 @@
         modules = [
           ./home_manager/${user}_${hostName}.nix
         ];
-        extraSpecialArgs = {
-          inherit inputs;
-          modulesPath = toString ./home_managerModules;
-        };
+        extraSpecialArgs = { inherit inputs; };
       };
 
     # Function to create Darwin configurations
-    mkDarwinSystem = { system, hostName, user, extraModules ? [] }:
-      nix-darwin.lib.darwinSystem {
+    mkDarwinSystem = { system, hostName, user, release ? releases.current, extraModules ? [] }:
+      release.nix-darwin.lib.darwinSystem {
         inherit system;
-        pkgs = import nixpkgs {
+        pkgs = import release.nixpkgs {
           inherit system;
           config.allowUnfree = true;
           overlays = [ tmuxPin ];
@@ -80,7 +102,7 @@
 
         modules = [
           determinate.darwinModules.default
-          home-manager.darwinModules.home-manager
+          release.home-manager.darwinModules.home-manager
           mac-app-util.darwinModules.default
           nix-homebrew.darwinModules.nix-homebrew
           ./darwinModules/systemDefaults.nix
@@ -106,10 +128,7 @@
               useGlobalPkgs = true;
               useUserPackages = true;
               users.${user} = import ./home_manager/${user}_${hostName}.nix;
-              extraSpecialArgs = {
-                inherit inputs;
-                modulesPath = toString ./home_managerModules;
-              };
+              extraSpecialArgs = { inherit inputs; };
             };
 
             # Consolidated Homebrew configuration
@@ -134,6 +153,7 @@
         system = "x86_64-darwin";
         hostName = "macbookPro";
         user = "admin";
+        release = releases.legacy;
       };
       m4Pro = mkDarwinSystem {
         system = "aarch64-darwin";
@@ -147,6 +167,7 @@
         system = "x86_64-darwin";
         hostName = "macbookPro";
         user = "admin";
+        release = releases.legacy;
       };
       "emilio@m4Pro" = mkHomeConfiguration {
         system = "aarch64-darwin";

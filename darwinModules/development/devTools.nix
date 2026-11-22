@@ -35,7 +35,12 @@
       # CONTAINER
       # docker #homebrew
       # docker-compose #homebrew
-      oxker #view & control docker containers
+      # oxker's snapshot tests fail when built from source on nixpkgs 26.05
+      # (no binary cache hit on aarch64-darwin), so skip them there. The legacy
+      # 25.05 release keeps the stock, cached package.
+      (if lib.versionAtLeast lib.trivial.release "25.11"
+       then oxker.overrideAttrs (_: { doCheck = false; })
+       else oxker) #view & control docker containers
 
       #SECRETS
       doppler #CLI for interacting with your Doppler Enclave secrets and configuration

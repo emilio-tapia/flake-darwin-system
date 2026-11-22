@@ -44,8 +44,9 @@
       enable = true;
       autosuggestion.enable = true;
       syntaxHighlighting.enable = true;
-      dotDir = ".config/zsh"; # relative paths
-      # dotDir = "${config.xdg.configHome}/zsh";
+      # home-manager 25.11+ wants an absolute path here (25.05, used by
+      # macbookPro, required a relative one).
+      dotDir = "${config.xdg.configHome}/zsh";
 
       history = {
         size = 10000;
@@ -245,6 +246,10 @@
 
     neovim = {
       enable = true;
+      # Defaults flipped to false in home-manager 26.05; keep the previous
+      # behaviour explicitly.
+      withRuby = true;
+      withPython3 = true;
 
       # Install LazyVim dependencies
       extraPackages = with pkgs; [
@@ -253,7 +258,7 @@
       ];
 
       # Bootstrap LazyVim configuration
-      extraLuaConfig = ''
+      initLua = ''
         -- Load LazyVim
         vim.g.mapleader = " "
         require("lazy").setup("plugins")
