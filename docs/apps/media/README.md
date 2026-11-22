@@ -5,7 +5,7 @@ Vídeo y audio: reproductores, edición, conversión, hardware de audio. Ver la
 
 | App | Fuente | Host | Para qué | Ficha |
 |-----|--------|------|----------|-------|
-| IINA | cask | both | Reproductor de vídeo nativo de macOS | — |
+| IINA | cask | macbookPro | Reproductor de vídeo nativo de macOS (comentado en m4Pro) | — |
 | VLC | nix | both | Reproductor multimedia universal | — |
 | LosslessCut | cask | macbookPro | Corte/recorte de vídeo sin recodificar (comentado en m4Pro) | — |
 | HandBrake | cask | macbookPro | Transcodificador de vídeo (cask `handbrake-app`; comentado en m4Pro) | — |

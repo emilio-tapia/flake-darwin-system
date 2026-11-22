@@ -14,8 +14,8 @@ vienen y dónde se declaran para gestionarlas.
 
 | `source` | Dónde se declara | Para qué |
 |----------|------------------|----------|
-| `homebrew-cask` | `hosts/<host>/homeBrew.nix` → `homebrew.casks` | Apps GUI no disponibles en nixpkgs |
-| `mas` | `hosts/<host>/homeBrew.nix` → `homebrew.masApps` | Apps del Mac App Store (requiere el brew `mas`) |
+| `homebrew-cask` | `darwinModules/homebrewPackages.nix` → `casks` (una línea por app, con sus hosts) | Apps GUI no disponibles en nixpkgs |
+| `mas` | `darwinModules/homebrewPackages.nix` → `masApps` | Apps del Mac App Store (requiere el brew `mas`) |
 | `nix` | `darwinModules/desktopApps.nix` → `environment.systemPackages` | Apps GUI disponibles en nixpkgs (declarativas puras) |
 
 ---

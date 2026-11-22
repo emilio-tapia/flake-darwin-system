@@ -4,7 +4,7 @@
 que `darwin-rebuild switch` no reviente — incluyendo **el paso que siempre se
 olvida y rompe el rebuild: confiar el tap**.
 
-**Declarado en:** `hosts/m4Pro/homeBrew.nix` · `hosts/macbookPro/homeBrew.nix`
+**Declarado en:** `darwinModules/homebrewPackages.nix` (qué se instala y en qué host) · `hosts/<host>/homeBrew.nix` (cómo corre Homebrew en cada host)
 (cada host tiene el suyo; añadir en uno **no** lo añade en el otro)
 
 ---
@@ -16,11 +16,18 @@ olvida y rompe el rebuild: confiar el tap**.
 brew info --cask <nombre>          # apps GUI
 brew info --formula <nombre>       # CLI
 
-# 2. Añádelo a hosts/<host>/homeBrew.nix  →  casks = [ ... ]  o  brews = [ ... ]
+# 2. Añade una línea en darwinModules/homebrewPackages.nix, dentro de casks = { … }
+#    o brews = { … }, indicando los hosts:
+#      "<nombre>" = both;       # m4Pro y macbookPro
+#      "<nombre>" = onlyM4;     # solo m4Pro
+#      "<nombre>" = onlyIntel;  # solo macbookPro
+#      "<nombre>" = none;       # declarado, sin instalar
+#    macbookPro corre macOS 12: mira "Required: macOS >= N" en el brew info.
 
 # 3. Si el nombre lleva barras (user/repo/algo) es un tap de terceros: ya NO hay
-#    que confiarlo a mano — el .nix genera `tap "<user>/<repo>", trusted: true`
-#    solo (ver §3). Únicamente para fórmulas en `brews`; un cask con barras no.
+#    que confiarlo a mano en m4Pro — nix-darwin 26.05 escribe `trusted: true`
+#    en cada entrada del Brewfile (ver §3). En macbookPro (Homebrew 5.0.3) el
+#    tap trust no existe, así que tampoco hace falta.
 
 # 4. Rebuild
 sudo darwin-rebuild switch --flake ~/.config/nix-darwin#m4Pro
@@ -105,7 +112,7 @@ backblaze-downloader      font-zed-mono      font-zed-sans      ...
 
 ## 2. Dónde escribirlo
 
-| Vas a instalar | Atributo en `homeBrew.nix` | Ejemplo |
+| Vas a instalar | Bloque en `homebrewPackages.nix` | Ejemplo |
 |----------------|----------------------------|---------|
 | App GUI (`.app`) | `casks = [ ... ]` | `"obsidian"` |
 | CLI / fórmula | `brews = [ ... ]` | `"poppler"` |
@@ -154,19 +161,25 @@ Error: Refusing to load formula <user>/<repo>/<formula> from untrusted tap <user
 
 ### El fix (ya automatizado)
 
-Desde 2026-10-23 el `.nix` de cada host lo resuelve solo: `homebrew.extraConfig`
-recorre `brews`, saca el `<user>/<repo>` de cada nombre con dos barras y añade
-al Brewfile
+Depende del host, porque cada uno corre un Homebrew distinto:
 
-```ruby
-tap "gromgit/brewtils", trusted: true
-```
+- **m4Pro** (Homebrew 7 + nix-darwin 26.05): cada entrada de `brews`, `casks` y
+  `taps` tiene una opción `trusted` que vale `true` por defecto, así que el
+  Brewfile generado lleva
 
-`brew bundle` aplica esos `trusted: true` **antes** de cargar nada, así que en
-cada switch vuelve a confiar los taps aunque `~/.homebrew/trust.json` haya
-desaparecido (pasó varias veces: el archivo se borra y vuelven todos a
-`trusted: false`). Se hace con `extraConfig` porque la opción `homebrew.taps` de
-nix-darwin 25.05 no tiene campo `trusted`.
+  ```ruby
+  brew "gromgit/brewtils/taproom", trusted: true
+  ```
+
+  `brew bundle` aplica esos `trusted: true` **antes** de cargar nada, así que en
+  cada switch vuelve a confiar los taps aunque `~/.homebrew/trust.json` haya
+  desaparecido (pasó varias veces). No hay nada que configurar; para *no*
+  confiar una entrada, usa `{ name = "…"; trusted = false; }`.
+- **macbookPro** (Homebrew 5.0.3 fijado por nix-homebrew): el tap trust llegó en
+  Homebrew 6.0, así que este error no puede ocurrir ahí.
+
+(Entre 2026-10-23 y la subida a 26.05 esto se hacía con un `homebrew.extraConfig`
+que generaba líneas `tap "<user>/<repo>", trusted: true`; ya no existe.)
 
 Si alguna vez necesitas hacerlo a mano (p. ej. un **cask** de un tap de
 terceros, que la derivación no cubre):
@@ -263,13 +276,13 @@ brew list --formula | grep <nombre>
 Este repo tiene:
 
 ```nix
-onActivation = { cleanup = "none"; extraFlags = [ "--zap" "--force-cleanup" ]; };
+onActivation = { cleanup = "zap"; };
 ```
 
-(Aunque diga `cleanup = "none"`, **sí limpia y zapea**: es un rodeo porque
-Homebrew 7.0 deshabilitó el flag `--cleanup` que nix-darwin 25.05 genera con
-`cleanup = "zap"`. Los flags manuales producen el mismo comando que nix-darwin
-26.05. Ver la tabla de errores.)
+(En m4Pro, nix-darwin 26.05 lo traduce a `brew bundle --zap --force-cleanup`, la
+forma que exige Homebrew 7; en macbookPro, nix-darwin 25.05 genera
+`brew bundle --cleanup --zap`, que es lo que entiende su Homebrew 5.0.3. **No
+copies `extraFlags` de un host al otro**: `--force-cleanup` no existe en 5.0.3.)
 
 Eso significa que **borrar una línea del `.nix` y hacer switch no sólo
 desinstala la app: le hace `zap`**, o sea que se lleva también su configuración,
@@ -291,11 +304,9 @@ Si quieres conservar los datos, tienes dos salidas:
 
 1. **Respáldalos primero** (`~/Library/Application Support/<app>`,
    `~/Library/Preferences/<bundle-id>.plist`) y luego deja que el switch la zapee.
-2. **Baja el nivel de limpieza** para ese switch: quita `"--zap"` de
-   `extraFlags` (deja sólo `"--force-cleanup"`) y desinstala pero **no** borra la
-   configuración; con `extraFlags = [ ]` no toca nada y limpias tú a mano con
-   `brew bundle cleanup --global --force`. (No uses `cleanup = "uninstall"`/`"zap"`
-   mientras sigas en nix-darwin 25.05: rompen el switch con Homebrew 7.)
+2. **Baja el nivel de limpieza** para ese switch: con `cleanup = "uninstall"`
+   desinstala pero **no** borra la configuración; con `cleanup = "none"` no toca
+   nada y limpias tú a mano con `brew bundle cleanup --global --force`.
 
 ---
 
@@ -453,8 +464,8 @@ conservar, añádelo a `casks`.
 | `Error: Refusing to load formula X from untrusted tap` | Tap de terceros sin confiar (Homebrew 6.0) | Para `brews` lo cubre `extraConfig` (§3); si sale igual, `brew trust --tap <user>/<repo>` |
 | `Error: Unable to remove some files. Please enable Full Disk Access for your terminal` al zapear un cask | El `zap` intenta borrar archivos protegidos por macOS (p. ej. `~/Library/Application Support/com.apple.sharedfilelist/...`) | Ajustes del Sistema → Privacidad y seguridad → Acceso total al disco → activa la app de terminal desde la que haces el switch, reiníciala y repite el switch |
 | `Error: Cask 'x' is unavailable` / `No available formula` | Nombre mal escrito o renombrado upstream | `brew search <x>` y corrige el `.nix` |
-| `Error: Calling the --cleanup switch is disabled!` durante el switch | Homebrew 7.0 eliminó el flag `--cleanup`; nix-darwin 25.05/25.11 lo siguen pasando con `cleanup = "uninstall"`/`"zap"` (arreglado en 26.05, nix-darwin#1787) | Ya cubierto: `cleanup = "none"` + `extraFlags = [ "--zap" "--force-cleanup" ]`. Al pasar a nix-darwin 26.05, vuelve a `cleanup = "zap"` y quita `extraFlags` |
-| `brew bundle` pide `--force` / `--force-cleanup` | Guard de Homebrew 5.1.15 para desinstalar sin confirmación | Ya cubierto por `"--force-cleanup"` en `extraFlags` |
+| `Error: Calling the --cleanup switch is disabled!` durante el switch | Homebrew 7.0 eliminó el flag `--cleanup`; nix-darwin 25.05/25.11 lo siguen pasando con `cleanup = "uninstall"`/`"zap"` (arreglado en 26.05, nix-darwin#1787) | Resuelto en m4Pro al subir a nix-darwin 26.05 (`cleanup = "zap"` a secas). No aplica a macbookPro: su Homebrew 5.0.3 todavía acepta `--cleanup` |
+| `brew bundle` pide `--force` / `--force-cleanup` | Guard de Homebrew 5.1.15 para desinstalar sin confirmación | m4Pro: nix-darwin 26.05 ya pasa `--force-cleanup`. macbookPro: su Homebrew 5.0.3 es anterior al guard |
 | El switch pasa pero la app no está | Homebrew no encontrado → activación lo saltó | `brew --version`; luego `brew list --cask` |
 | Desapareció una app que instalaste a mano | No está en el `.nix` → `cleanup = "zap"` la barrió | Añádela a `casks` si la quieres; ver §5 y el dry-run de `brew bundle cleanup` |
 | `brew info` dice OK pero el switch sigue fallando por trust | `brew info` no valida el trust | Verifica con `brew tap-info` o `brew bundle check --verbose` (§3) |

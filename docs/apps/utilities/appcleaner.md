@@ -19,7 +19,7 @@ caches, soporte), no solo el `.app`.
 
 - **Se instala por Nix**, no por Homebrew: paquete `appcleaner` en
   `darwinModules/desktopApps.nix`. Por eso el cask `appcleaner` está **comentado**
-  en `hosts/m4Pro/homeBrew.nix` ("installed by nix") — no es un olvido.
+  en `darwinModules/homebrewPackages.nix` (`none`, "installed by Nix") — no es un olvido.
 
 ## Gestión (Nix)
 

@@ -29,7 +29,7 @@ transcripción **local/offline** (sin enviar audio a la nube).
 
 ## Gestión (Nix)
 
-- **Fuente:** `homebrew-cask` → declarada en `hosts/m4Pro/homeBrew.nix` (`homebrew.casks`).
+- **Fuente:** `homebrew-cask` → declarada en `darwinModules/homebrewPackages.nix` (`"handy" = onlyM4;`).
 - Se instala/actualiza en el próximo `darwin-rebuild switch --flake .#m4Pro`.
 - Para quitarla: borra `"handy"` de la lista de casks y reconstruye (el `cleanup =
   "zap"` del host la desinstala por completo).

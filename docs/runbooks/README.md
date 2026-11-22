@@ -28,7 +28,7 @@ docs/runbooks/
 │   └── dirsearch.md
 ├── devTools/         ← tools de darwinModules/development/devTools.nix
 │   └── ast-grep.md
-└── homeBrew/         ← lo declarado en hosts/<host>/homeBrew.nix
+└── homeBrew/         ← lo declarado en darwinModules/homebrewPackages.nix
     └── agregar-casks-y-brews.md
 ```
 

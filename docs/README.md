@@ -14,7 +14,7 @@ de código.
 | [web-tools/](web-tools/) | Catálogo de herramientas **web** (online, sin instalar) | Por propósito (`<dominio>/<categoría>/<tool>.md`); facetas como tags |
 | [apps/](apps/) | Catálogo de **apps GUI** (Homebrew cask / MAS / Nix) | Por propósito (`<categoría>/<app>.md`); fuente como tag |
 | [changelog/](changelog/) | Entradas detalladas por versión (`vX.Y.Z.md`) | Semver; ver también [`CHANGELOG.md`](../CHANGELOG.md) en la raíz |
-| [code-review.md](code-review.md) · [code-review_22032026.md](code-review_22032026.md) | Revisiones de código del repo | Por fecha |
+| [code-review_22032026.md](code-review_22032026.md) | Revisiones de código del repo | Por fecha (`code-review_DDMMYYYY.md`) |
 
 ---
 
