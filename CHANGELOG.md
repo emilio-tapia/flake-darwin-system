@@ -15,15 +15,27 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - `certificate-ripper` y `gocryptfs` anotados (comentados) en `terminalTools.nix` como herramientas candidatas
 
 ### Changed
+- **Un solo archivo para todos los paquetes de Homebrew**: `darwinModules/homebrewPackages.nix` lista cada cask, brew y app del Mac App Store con los hosts que lo instalan (`both`, `onlyM4`, `onlyIntel`, `none`). Los `hosts/<host>/homeBrew.nix` conservan solo cómo corre Homebrew en ese host
+- **`hosts/` simplificado**: cada host es un `default.nix` (hostName, stateVersion, usuario vía `${user}` e interruptores `*.enable` de los módulos) más su `homeBrew.nix`. Eliminados `hardware-configuration.nix`, `configuration.nix`, `darwin-configuration.nix` y `dev-tools.nix`, junto con las opciones que envolvían el propio archivo del host (`hardware.enable`, `siliconHomeBrew.enable`…); Homebrew se enciende con `homebrew.enable`
+- `flake.nix`: eliminados el input `gitignore` y el argumento `modulesPath`, que no usaba nadie
+- **Inputs por host.** `flake.nix` define dos releases: `current` (nixpkgs / nix-darwin / home-manager **26.05**) para m4Pro y `legacy` (25.05, fijado a revisiones exactas) para macbookPro. El MacBook 2015 corre macOS 12 y nixpkgs 25.11+ exige macOS 14, así que ese host queda congelado y `nix flake update` ya no lo mueve
+- m4Pro sube a 26.05: Homebrew vuelve a `cleanup = "zap"` sin `extraFlags` ni `extraConfig` (nix-darwin 26.05 ya genera `--zap --force-cleanup` y marca cada entrada del Brewfile como `trusted: true`); `programs.zsh.dotDir` pasa a ruta absoluta y `programs.neovim.extraLuaConfig` a `initLua`
+- Módulos compartidos adaptados a los dos releases: `archi` solo se instala en 25.05 (fue eliminado de nixpkgs) y la fuente Ubuntu usa `ubuntu-classic` donde existe; `oxker` se compila sin tests en 26.05 (sus snapshot tests fallan al compilar desde fuente)
 - Eliminado el devShell `djangoReactStack` roto de `flake.nix` (importaba `./devenv/profiles.nix`, ruta inexistente) y los inputs `devenv` y `flake-utils` que solo usaba ese devShell
 - Catálogo de apps GUI sincronizado con los cambios de casks de m4Pro (apps nuevas y hosts corregidos)
+- Catálogo de apps GUI corregido: IINA, HTTPie y cool-retro-term pasan a `macbookPro`, DBeaver y Slack quedan marcados como sin instalar, y se añade Stirling-PDF (m4Pro)
+- Entradas detalladas que faltaban en `docs/changelog/`: `v1.3.1.md` y `v1.4.0.md`
+- Skill `nix-expert`: eliminadas las referencias a `devenv/profiles.nix` y `flake-utils`, documentado que `nix-homebrew` solo está activo en macbookPro y añadido el estado de soporte de Intel (macOS mínimo, fin de `x86_64-darwin`)
 
 ### Removed
+- macbookPro: casks `google-chrome`, `google-drive` y `camunda-modeler` (ya exigen macOS 13+ y el host corre macOS 12), `cool-retro-term` (cask deshabilitado por Homebrew) y `httpie` (el cask ya no existe con ese nombre). Con `cleanup = "zap"` se desinstalan en el siguiente switch de ese host
+- `docs/code-review.md`: era una copia idéntica de `docs/code-review_22032026.md`; queda solo el archivo fechado
 - Casks `sourcetree`, `tradingview`, `losslesscut` y `handbrake-app` comentados en m4Pro (siguen en macbookPro salvo `tradingview`)
 - `dbeaver-bin` y `slack` comentados en `desktopApps.nix`: ninguno de los dos hosts los instala ya desde nixpkgs
 - Casks `iina`, `httpie-desktop` y `cool-retro-term` comentados en m4Pro
 
 ### Fixed
+- macbookPro: el arreglo de Homebrew 7 se había aplicado también a este host, pero su Homebrew está fijado en 5.0.3 por nix-homebrew y no conoce `--force-cleanup`, así que `darwin-rebuild switch` habría abortado. Vuelve a `cleanup = "zap"` sin flags extra (genera `brew bundle --cleanup --zap`, válido en 5.0.3)
 - `darwin-rebuild switch` fallaba con Homebrew 7.0 (`Calling the --cleanup switch is disabled!`): nix-darwin 25.05 sigue pasando `--cleanup` con `cleanup = "zap"`. Ambos hosts usan ahora `cleanup = "none"` + `extraFlags = [ "--zap" "--force-cleanup" ]`, el mismo comando que genera nix-darwin 26.05 (la limpieza con zap se mantiene). Volver a `cleanup = "zap"` al subir a 26.05
 - Los taps de terceros (`gromgit/brewtils`, `domcyrus/rustnet`, `mikalv/mcdu`) perdían la confianza una y otra vez porque `~/.homebrew/trust.json` desaparecía. Ahora el Brewfile declara `tap "<user>/<repo>", trusted: true` (generado vía `homebrew.extraConfig` a partir de los `brews` con nombre completo) y `brew bundle` los vuelve a confiar en cada switch; ya no hace falta `brew trust` a mano para fórmulas
 - Runbook de Homebrew actualizado con ambos cambios y con la solución al error de Full Disk Access al hacer zap de un cask
