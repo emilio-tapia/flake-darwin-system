@@ -50,7 +50,6 @@ darwinModules/
 home_manager/
   emilio_m4Pro.nix                 # HM config for emilio on m4Pro
   admin_macbookPro.nix             # HM config for admin on macbookPro
-home_managerModules/               # Shared HM modules
 hosts/
   m4Pro/
     default.nix                    # hostName, stateVersion, user, module switches (*.enable)
@@ -113,13 +112,13 @@ docs/                              # Documentation (see §6)
 ### Homebrew specifics
 - **Where things go**: WHICH packages → `darwinModules/homebrewPackages.nix` (one line per package, value = hosts that install it; filtered by `hostName`). HOW brew runs → `hosts/<host>/homeBrew.nix`. On/off → `homebrew.enable` in `hosts/<host>/default.nix`. Never add `casks = [...]` lists to the host files.
 - **macbookPro is on macOS 12**: check `brew info --cask <name>` ("Required: macOS >= N") before enabling a cask there. Already too new for it: `google-chrome`, `google-drive`, `camunda-modeler`, `handy` (13+), `docker-desktop`, `typewhisper` (14+).
-- With `cleanup = "zap"`, changing a package to `none`/removing a host uninstalls it there and deletes its settings on the next switch.
+- m4Pro has `cleanup = "zap"`: taking a package away from it uninstalls it and deletes its settings on the next switch. macbookPro has `cleanup = "none"` (user decision 2026-11-22, to keep the old Chrome/Drive/Camunda installs whose casks dropped macOS 12): nothing is ever uninstalled there automatically.
 - Cask `docker` was renamed to `docker-desktop` — always use the current cask name.
 - `mkEnableOption` descriptions should match the actual host, not be copy-pasted.
 - Remove `with lib;` from homebrew modules — use `lib.` prefix explicitly.
 - **The two hosts run different Homebrew versions — never copy flags between them:**
   - **m4Pro**: self-updating Homebrew 7.x + nix-darwin 26.05. `cleanup = "zap"` generates `brew bundle --zap --force-cleanup` (the form Homebrew 7 requires). Every `brews`/`casks`/`taps` entry has a `trusted` option defaulting to `true`, which writes `trusted: true` into the Brewfile, so third-party taps (`user/repo/formula`) need no `brew trust` and no `extraConfig`. No `extraFlags` needed.
-  - **macbookPro**: Homebrew pinned to 5.0.3 by nix-homebrew + nix-darwin 25.05. `cleanup = "zap"` generates `brew bundle --cleanup --zap`, which 5.0.3 still accepts. 5.0.3 has **no** `--force-cleanup` (added 5.1.15) and no tap trust (added 6.0) — passing `--force-cleanup` there aborts activation.
+  - **macbookPro**: Homebrew pinned to 5.0.3 by nix-homebrew + nix-darwin 25.05. `cleanup` is `"none"` (see above); if ever re-enabled, `"zap"` generates `brew bundle --cleanup --zap`, which 5.0.3 still accepts. 5.0.3 has **no** `--force-cleanup` (added 5.1.15) and no tap trust (added 6.0) — passing `--force-cleanup` there aborts activation.
   - History: before the per-host split both hosts carried `cleanup = "none"` + `extraFlags = [ "--zap" "--force-cleanup" ]` + a `trusted: true` `extraConfig` as a workaround for Homebrew 7 on nix-darwin 25.05. That is gone; do not reintroduce it.
 
 ### x86_64-darwin (Intel Mac) support
