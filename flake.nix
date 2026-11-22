@@ -108,19 +108,14 @@
           ./darwinModules/systemDefaults.nix
           ./darwinModules/desktopApps.nix
           ./darwinModules/fontPackage.nix
+          ./darwinModules/homebrewPackages.nix
         ] ++ devModules ++ extraModules ++ [
           ({ config, pkgs, ... }: {
 
             system.primaryUser = user;
 
-            # Host-specific files
-            imports = [
-              ./hosts/${hostName}/hardware-configuration.nix
-              ./hosts/${hostName}/configuration.nix
-              ./hosts/${hostName}/darwin-configuration.nix
-              ./hosts/${hostName}/dev-tools.nix
-              ./hosts/${hostName}/homeBrew.nix
-            ];
+            # Host-specific configuration (hosts/<host>/default.nix)
+            imports = [ ./hosts/${hostName} ];
 
             # Home Manager configuration
             home-manager = {
