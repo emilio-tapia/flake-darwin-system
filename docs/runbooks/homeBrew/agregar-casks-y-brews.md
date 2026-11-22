@@ -276,8 +276,14 @@ brew list --formula | grep <nombre>
 Este repo tiene:
 
 ```nix
-onActivation = { cleanup = "zap"; };
+onActivation = { cleanup = "zap"; };   # m4Pro
 ```
+
+> **macbookPro es distinto:** ahí `cleanup = "none"`. Homebrew instala y
+> actualiza lo declarado pero nunca desinstala nada; así se conservan las
+> versiones viejas de Chrome, Drive y Camunda cuyos casks dejaron macOS 12. Para
+> quitar algo en ese host: `brew uninstall --cask --zap <nombre>` a mano. Todo lo
+> que sigue en esta sección aplica solo a m4Pro.
 
 (En m4Pro, nix-darwin 26.05 lo traduce a `brew bundle --zap --force-cleanup`, la
 forma que exige Homebrew 7; en macbookPro, nix-darwin 25.05 genera

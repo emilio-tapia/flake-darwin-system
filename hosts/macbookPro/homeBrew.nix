@@ -11,8 +11,15 @@
       # flake.lock), NOT the self-updating Homebrew 7 that m4Pro runs. 5.0.3
       # still has `brew bundle --cleanup` and has no `--force-cleanup` flag
       # (added in 5.1.15) and no tap trust (added in 6.0), so use the plain
-      # nix-darwin 25.05 behaviour. Revisit if the nix-homebrew input is bumped.
-      cleanup = "zap";
+      # nix-darwin 25.05 behaviour (never add extraFlags copied from m4Pro).
+      #
+      # cleanup = "none": Homebrew installs/upgrades what is declared but never
+      # uninstalls anything. Several casks dropped macOS 12 support
+      # (google-chrome, google-drive, camunda-modeler) and are no longer
+      # declared for this host; "none" keeps their already-installed versions
+      # on disk instead of zapping them. To remove an app here, uninstall it by
+      # hand: `brew uninstall --cask --zap <name>`.
+      cleanup = "none";
       upgrade = true;
     };
 

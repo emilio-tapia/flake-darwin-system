@@ -14,9 +14,10 @@
 # HOW Homebrew runs (cleanup, upgrade, flags) is NOT here: the two hosts run
 # different Homebrew versions, so that lives in hosts/<host>/homeBrew.nix.
 #
-# WARNING: both hosts use `cleanup = "zap"`. Moving a package to `none` (or
-# removing a host from it) uninstalls it there AND deletes its settings on the
-# next `darwin-rebuild switch`.
+# WARNING: m4Pro uses `cleanup = "zap"`: taking a package away from it
+# uninstalls it AND deletes its settings on the next `darwin-rebuild switch`.
+# macbookPro uses `cleanup = "none"`: packages taken away from it stay
+# installed until removed by hand.
 #
 # macbookPro runs macOS 12 Monterey. Before giving it a cask, check the cask's
 # minimum macOS with `brew info --cask <name>` ("Required: macOS >= N").
