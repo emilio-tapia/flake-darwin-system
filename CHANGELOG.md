@@ -6,7 +6,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ## [Unreleased]
 
+## [2.0.0] — 2026-11-22
+
 ### Added
+- `README.md` en la raíz: los dos hosts y sus releases, comandos de uso, estructura y dónde se añade cada cosa
 - Índice maestro `docs/README.md` que enlaza todas las secciones de documentación (runbooks, web-tools, apps, changelog, code-review) e incluye la guía de dónde documentar cada herramienta
 - Catálogo de apps GUI completado: categorías `media`, `design`, `development`, `communication`, `utilities`, `browsers`, `finance` (más `productivity`) con el inventario completo de las tres fuentes (Homebrew casks, Mac App Store y Nix `desktopApps.nix`); fichas dedicadas para `docker-desktop`, `dbeaver` y `appcleaner` (notas nix-vs-cask)
 - Casks en m4Pro: `typewhisper` (dictado con IA), `royal-tsx` (conexiones remotas), `advanced-renamer` (renombrado por lotes), `qlmarkdown` (preview de Markdown en Quick Look) y `android-platform-tools` (`adb`/`fastboot`, instalado a mano y ahora declarado para que el cleanup no lo borre)
@@ -15,6 +18,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - `certificate-ripper` y `gocryptfs` anotados (comentados) en `terminalTools.nix` como herramientas candidatas
 
 ### Changed
+- macbookPro usa `homebrew.onActivation.cleanup = "none"`: Homebrew instala y actualiza lo declarado pero no desinstala nada, para conservar las versiones ya instaladas de Chrome, Drive y Camunda Modeler (sus casks dejaron de soportar macOS 12). m4Pro sigue con `"zap"`
+- Descripciones de `cloudTools.enable` y `terminalTools.enable` corregidas (eran un copy-paste de otro módulo)
 - **Un solo archivo para todos los paquetes de Homebrew**: `darwinModules/homebrewPackages.nix` lista cada cask, brew y app del Mac App Store con los hosts que lo instalan (`both`, `onlyM4`, `onlyIntel`, `none`). Los `hosts/<host>/homeBrew.nix` conservan solo cómo corre Homebrew en ese host
 - **`hosts/` simplificado**: cada host es un `default.nix` (hostName, stateVersion, usuario vía `${user}` e interruptores `*.enable` de los módulos) más su `homeBrew.nix`. Eliminados `hardware-configuration.nix`, `configuration.nix`, `darwin-configuration.nix` y `dev-tools.nix`, junto con las opciones que envolvían el propio archivo del host (`hardware.enable`, `siliconHomeBrew.enable`…); Homebrew se enciende con `homebrew.enable`
 - `flake.nix`: eliminados el input `gitignore` y el argumento `modulesPath`, que no usaba nadie
@@ -28,14 +33,16 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - Skill `nix-expert`: eliminadas las referencias a `devenv/profiles.nix` y `flake-utils`, documentado que `nix-homebrew` solo está activo en macbookPro y añadido el estado de soporte de Intel (macOS mínimo, fin de `x86_64-darwin`)
 
 ### Removed
-- macbookPro: casks `google-chrome`, `google-drive` y `camunda-modeler` (ya exigen macOS 13+ y el host corre macOS 12), `cool-retro-term` (cask deshabilitado por Homebrew) y `httpie` (el cask ya no existe con ese nombre). Con `cleanup = "zap"` se desinstalan en el siguiente switch de ese host
+- `eza` y `pgcli` de `environment.systemPackages`: ya los instala home-manager en ambos hosts
+- `home_managerModules/lazyvim.nix`: estaba comentado entero y nadie lo importaba (LazyVim se configura desde el input `lazyvim`)
+- macbookPro: casks `google-chrome`, `google-drive` y `camunda-modeler` (ya exigen macOS 13+ y el host corre macOS 12), `cool-retro-term` (cask deshabilitado por Homebrew) y `httpie` (el cask ya no existe con ese nombre). Dejan de estar declarados; las versiones ya instaladas se conservan (ver `cleanup = "none"` arriba)
 - `docs/code-review.md`: era una copia idéntica de `docs/code-review_22032026.md`; queda solo el archivo fechado
 - Casks `sourcetree`, `tradingview`, `losslesscut` y `handbrake-app` comentados en m4Pro (siguen en macbookPro salvo `tradingview`)
 - `dbeaver-bin` y `slack` comentados en `desktopApps.nix`: ninguno de los dos hosts los instala ya desde nixpkgs
 - Casks `iina`, `httpie-desktop` y `cool-retro-term` comentados en m4Pro
 
 ### Fixed
-- macbookPro: el arreglo de Homebrew 7 se había aplicado también a este host, pero su Homebrew está fijado en 5.0.3 por nix-homebrew y no conoce `--force-cleanup`, así que `darwin-rebuild switch` habría abortado. Vuelve a `cleanup = "zap"` sin flags extra (genera `brew bundle --cleanup --zap`, válido en 5.0.3)
+- macbookPro: el arreglo de Homebrew 7 se había aplicado también a este host, pero su Homebrew está fijado en 5.0.3 por nix-homebrew y no conoce `--force-cleanup`, así que `darwin-rebuild switch` habría abortado. Se quitan los flags y el `extraConfig` de trust que ese Homebrew no entiende
 - `darwin-rebuild switch` fallaba con Homebrew 7.0 (`Calling the --cleanup switch is disabled!`): nix-darwin 25.05 sigue pasando `--cleanup` con `cleanup = "zap"`. Ambos hosts usan ahora `cleanup = "none"` + `extraFlags = [ "--zap" "--force-cleanup" ]`, el mismo comando que genera nix-darwin 26.05 (la limpieza con zap se mantiene). Volver a `cleanup = "zap"` al subir a 26.05
 - Los taps de terceros (`gromgit/brewtils`, `domcyrus/rustnet`, `mikalv/mcdu`) perdían la confianza una y otra vez porque `~/.homebrew/trust.json` desaparecía. Ahora el Brewfile declara `tap "<user>/<repo>", trusted: true` (generado vía `homebrew.extraConfig` a partir de los `brews` con nombre completo) y `brew bundle` los vuelve a confiar en cada switch; ya no hace falta `brew trust` a mano para fórmulas
 - Runbook de Homebrew actualizado con ambos cambios y con la solución al error de Full Disk Access al hacer zap de un cask
