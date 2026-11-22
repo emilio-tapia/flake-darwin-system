@@ -110,8 +110,7 @@ Proposed commits:
   2. (fix): dynamic PostgreSQL user via specialArgs
      - darwinModules/development/devTools.nix
   3. (chore): fix homebrew cask names and cleanup
-     - hosts/m4Pro/homeBrew.nix
-     - hosts/macbookPro/homeBrew.nix
+     - darwinModules/homebrewPackages.nix
 ```
 Wait for user confirmation before proceeding.
 

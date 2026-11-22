@@ -17,21 +17,22 @@ Expert systems engineer for NixOS, nix-darwin, home-manager, Nix flakes, and Hom
 
 ## 1. Project Context
 
-This is a **nix-darwin flake** managing two macOS hosts with **unified inputs** (all 25.05):
+This is a **nix-darwin flake** managing two macOS hosts on **two different releases** (per-host inputs):
 
-| Host | Arch | User | System |
-|------|------|------|--------|
-| **m4Pro** | `aarch64-darwin` | `emilio` | Apple Silicon M4 Pro |
-| **macbookPro** | `x86_64-darwin` | `admin` | Intel MacBook Pro 2015 |
+| Host | Arch | User | System | Release |
+|------|------|------|--------|---------|
+| **m4Pro** | `aarch64-darwin` | `emilio` | Apple Silicon M4 Pro | `releases.current` — 26.05 |
+| **macbookPro** | `x86_64-darwin` | `admin` | Intel MacBook Pro 2015, macOS 12 | `releases.legacy` — 25.05, frozen |
 
 ### Key architecture decisions
 
-- **Unified inputs**: Both hosts share the same `nixpkgs-25.05-darwin`, `nix-darwin-25.05`, and `home-manager release-25.05`. No per-host input pinning.
+- **Per-host releases**: `flake.nix` defines `releases.current` (`nixpkgs`/`nix-darwin`/`home-manager` on 26.05, branch-tracked) and `releases.legacy` (`*-legacy` inputs pinned to exact 25.05 revisions, so `nix flake update` never moves macbookPro). `mkDarwinSystem`/`mkHomeConfiguration` take `release ? releases.current`.
+- **Shared modules are evaluated once per release.** A file in `darwinModules/` is the same for both hosts but sees a different `pkgs`/`lib`/option set on each. When a package or option differs between releases, handle it in the module: `lib.optionals (lib.versionOlder lib.trivial.release "25.11") [ pkgs.archi ]` for removed packages, `(pkgs.new-name or pkgs.old_name)` for renames. Always evaluate **both** hosts after touching a shared module. Per-host files (`hosts/<host>/`, `home_manager/<user>_<host>.nix`) can use release-specific options freely.
 - **Determinate Nix**: Installed via Determinate installer. Requires `determinate.darwinModules.default` in every darwin configuration. Do NOT set `nix.enable` — Determinate handles Nix management.
 - **Helper functions**: `mkDarwinSystem` and `mkHomeConfiguration` in `flake.nix` create host configs. `specialArgs` passes `self`, `inputs`, `hostName`, `user` to all darwin modules.
 - **Home Manager**: Integrated as nix-darwin module (`home-manager.darwinModules.home-manager`). Activates automatically with `darwin-rebuild switch` — no separate `nix build...activationPackage` needed.
-- **Homebrew**: Managed via `nix-homebrew`. Enabled conditionally — Rosetta for aarch64, native for x86_64. Used for macOS GUI apps not in nixpkgs.
-- **Dev shells**: `devenv` with profiles defined in `./devenv/profiles.nix`, exposed via `flake-utils.lib.eachDefaultSystem`.
+- **Homebrew**: Used for macOS GUI apps not in nixpkgs. `nix-homebrew` is enabled **only on macbookPro** (`enable = (system == "x86_64-darwin")` in `flake.nix`), where it pins Homebrew to the locked `brew-src` (5.0.3 as of 2026-11). On m4Pro `nix-homebrew` is off and Homebrew is a manual, self-updating install in `/opt/homebrew` (7.x), so the two hosts run very different Homebrew versions — check a `brew bundle` flag exists in both before adding it to both hosts.
+- **Dev shells**: none in the flake. The `devenv` CLI is installed as a package (`devTools.nix`) for per-project shells; the old `djangoReactStack` devShell and the `devenv`/`flake-utils` inputs were removed.
 
 ### Directory structure
 
@@ -45,20 +46,18 @@ darwinModules/
   systemDefaults.nix               # macOS system preferences
   desktopApps.nix                  # GUI desktop applications (Nix-provided)
   fontPackage.nix                  # Font packages
+  homebrewPackages.nix             # ALL casks/brews/MAS apps for ALL hosts: `"name" = both | onlyM4 | onlyIntel | none;`
 home_manager/
   emilio_m4Pro.nix                 # HM config for emilio on m4Pro
   admin_macbookPro.nix             # HM config for admin on macbookPro
 home_managerModules/               # Shared HM modules
 hosts/
-  m4Pro/                           # m4Pro host-specific configs
-    hardware-configuration.nix
-    configuration.nix
-    darwin-configuration.nix
-    dev-tools.nix
+  m4Pro/
+    default.nix                    # hostName, stateVersion, user, module switches (*.enable)
+    homeBrew.nix                   # HOW Homebrew runs here (cleanup/upgrade) — version-specific
+  macbookPro/
+    default.nix                    # same, plus host-only packages (temurin-bin-8)
     homeBrew.nix
-  macbookPro/                      # macbookPro host-specific configs
-    (same structure)
-devenv/profiles.nix                # devenv shell profiles
 docs/                              # Documentation (see §6)
   runbooks/<nixfile>/<tool>.md     # Usage guides for CLI/TUI tools, grouped by the .nix file that declares them
   web-tools/<domain>/<cat>/*.md    # Catalog of online web tools (by purpose)
@@ -71,11 +70,11 @@ docs/                              # Documentation (see §6)
 ## 2. Nix Expertise
 
 - **Nix language**: Attribute sets, functions, `let...in`, `with`, `inherit`, `rec`, overlays, overrides, string interpolation, path types, derivations, `builtins`, `lib`.
-- **Nix flakes**: `inputs`/`outputs`, lock files, `follows`, `flake-utils`, input pinning, `nix flake update`, `nix flake lock --update-input`.
+- **Nix flakes**: `inputs`/`outputs`, lock files, `follows`, input pinning, `nix flake update`, `nix flake lock --update-input`.
 - **nix-darwin**: Darwin modules, `system.defaults`, `system.primaryUser`, `services`, `launchd`, `security`, `nix-homebrew`, `darwin-rebuild switch`, `specialArgs`.
 - **home-manager**: `programs.*`, `services.*`, `home.packages`, `home.file`, `home.activation`, standalone vs. module mode, `extraSpecialArgs`, `options` for conditional attrs.
 - **Homebrew**: `homebrew.casks`, `homebrew.brews`, `homebrew.taps`, `homebrew.masApps`, cask naming (e.g., `docker-desktop` not `docker`).
-- **devenv**: `devenv.lib.mkShell`, profiles, per-project shells.
+- **devenv**: per-project shells with the `devenv` CLI (not wired into this flake).
 
 ---
 
@@ -87,7 +86,7 @@ docs/                              # Documentation (see §6)
 - Only compatible with nix-darwin 25.05+.
 
 ### Package availability
-- Not all packages from `nixpkgs-unstable` exist in `nixpkgs-25.05-darwin`. Always verify before adding. Common missing packages: `claude-monitor`, `claude-code-router`, `lazyssh`.
+- Not all packages exist in both releases (25.05 for macbookPro, 26.05 for m4Pro). Always verify before adding. Removed/renamed in 26.05 so far: `archi` (removed), `ubuntu_font_family` → `ubuntu-classic`; `oxker` builds from source on 26.05 and its snapshot tests fail, so `devTools.nix` sets `doCheck = false` there. Common missing packages: `claude-monitor`, `claude-code-router`, `lazyssh`.
 - `percollate` depends on chromium which is NOT available on `aarch64-darwin`. Comment with explanation if needed.
 - When a package is unavailable, prefer commenting it out with a note over adding overlays or homebrew workarounds, unless the user requests otherwise.
 
@@ -100,6 +99,7 @@ docs/                              # Documentation (see §6)
 ### Anti-patterns to avoid
 - **`with lib;`** at module top level is an anti-pattern — pollutes scope and hides where functions come from. Use `lib.mkIf`, `lib.mkEnableOption`, etc. explicitly.
 - **Duplicate `nixpkgs` settings**: `nixpkgs.hostPlatform` and `nixpkgs.config.allowUnfree` are set in `mkDarwinSystem` — do NOT repeat them in host-specific files.
+- **Wrapper options around a host file** (`hardware.enable`, `siliconHomeBrew.enable`…): a file under `hosts/<host>/` is only imported by that host, so gating it behind its own option is noise. Switches belong to shared modules (`devTools.enable`, `desktopApps.enable`, `homebrew.enable`) and are flipped in `hosts/<host>/default.nix`.
 - **Hardcoded usernames**: Use `user` from `specialArgs` instead of hardcoding `"admin"` or `"emilio"` in modules (e.g., PostgreSQL `initdbArgs`, `launchd.user.agents`).
 - **Duplicate packages**: Watch for packages declared in both `environment.systemPackages` (darwin modules) and `home.packages` / `programs.*` (home-manager). Common duplicates: `eza`, `pgcli`, `jq`, `fd`, `ripgrep`.
 
@@ -107,18 +107,28 @@ docs/                              # Documentation (see §6)
 - `programs.pgcli` may not exist in older HM versions. Use `lib.optionalAttrs (options.programs ? pgcli) { ... }` guard.
 - `programs.jqp` same — use `optionalAttrs` guard.
 - `zsh.initContent` (25.05) was previously `zsh.initExtra` (older versions). If both hosts must work, check the option name.
-- `zsh.dotDir` must be a **relative** path (e.g., `".config/zsh"`), NOT absolute via `config.xdg.configHome`.
+- `zsh.dotDir`: **relative** path (`".config/zsh"`) on HM 25.05 (macbookPro); **absolute** (`"${config.xdg.configHome}/zsh"`) on HM 25.11+ (m4Pro), where relative is deprecated.
+- HM 26.05 (m4Pro): `programs.neovim.extraLuaConfig` → `initLua`; `withRuby`/`withPython3` default to `false` (set explicitly).
 
 ### Homebrew specifics
+- **Where things go**: WHICH packages → `darwinModules/homebrewPackages.nix` (one line per package, value = hosts that install it; filtered by `hostName`). HOW brew runs → `hosts/<host>/homeBrew.nix`. On/off → `homebrew.enable` in `hosts/<host>/default.nix`. Never add `casks = [...]` lists to the host files.
+- **macbookPro is on macOS 12**: check `brew info --cask <name>` ("Required: macOS >= N") before enabling a cask there. Already too new for it: `google-chrome`, `google-drive`, `camunda-modeler`, `handy` (13+), `docker-desktop`, `typewhisper` (14+).
+- With `cleanup = "zap"`, changing a package to `none`/removing a host uninstalls it there and deletes its settings on the next switch.
 - Cask `docker` was renamed to `docker-desktop` — always use the current cask name.
 - `mkEnableOption` descriptions should match the actual host, not be copy-pasted.
 - Remove `with lib;` from homebrew modules — use `lib.` prefix explicitly.
-- **Homebrew 6.0 Tap Trust (2026-06-11)**: Tap trust is ON by default (`HOMEBREW_REQUIRE_TAP_TRUST`). `brew bundle` refuses to load formulae/casks from any non-official tap until trusted, aborting `darwin-rebuild switch` with `Error: Refusing to load formula <tap>/<formula> from untrusted tap`. Fix: `brew trust <user>/<repo>` for each third-party tap, as the normal user, NOT sudo (e.g. `brew trust gromgit/brewtils domcyrus/rustnet mikalv/mcdu`). Trust survives rebuilds (verify with `brew trust <tap>` → `Already trusted tap`) and is NOT managed by nix-darwin's homebrew module, so it's per-machine (both m4Pro and macbookPro). Storage path is NOT `~/.config/homebrew/trust.json` (that file doesn't exist; exact location unconfirmed as of 2026-06-27 — don't cite a path, use `brew trust` to set/verify). Recurs when new casks force a tap re-fetch. Avoid the `HOMEBREW_NO_REQUIRE_TAP_TRUST=1` escape hatch — Homebrew announced it will be removed.
-- **Homebrew 6.0 `--cleanup` deprecation**: With `homebrew.onActivation.cleanup = "uninstall"|"zap"`, nix-darwin 25.05 hardcodes `brew bundle --file=… --cleanup [--zap]` (module lines 142-143). Homebrew 6.0 deprecated the `--cleanup` *switch* on `brew bundle install` in favor of the `brew bundle cleanup` subcommand ("There is no replacement" = no flag replacement, use the subcommand). The warning is non-fatal; upstream fix tracked in nix-darwin#1787, will resolve on a future `nix flake update` with zero config change. If Homebrew ever *removes* the switch first, activation breaks — unblock with `cleanup = "none"` + manual `brew bundle cleanup --global --force`. User chose to leave config as-is and wait for upstream (2026-06-15).
-- **`--force-cleanup` extraFlag**: Homebrew 5.1.15 (2026-06-03) added a safety guard so `brew bundle --cleanup` refuses to uninstall non-interactively without `--force`/`--force-cleanup`/`$HOMEBREW_ASK`. The repo's `extraFlags = ["--force-cleanup"]` is the scoped opt-in for this; drop it once nix-darwin#1787 lands.
+- **The two hosts run different Homebrew versions — never copy flags between them:**
+  - **m4Pro**: self-updating Homebrew 7.x + nix-darwin 26.05. `cleanup = "zap"` generates `brew bundle --zap --force-cleanup` (the form Homebrew 7 requires). Every `brews`/`casks`/`taps` entry has a `trusted` option defaulting to `true`, which writes `trusted: true` into the Brewfile, so third-party taps (`user/repo/formula`) need no `brew trust` and no `extraConfig`. No `extraFlags` needed.
+  - **macbookPro**: Homebrew pinned to 5.0.3 by nix-homebrew + nix-darwin 25.05. `cleanup = "zap"` generates `brew bundle --cleanup --zap`, which 5.0.3 still accepts. 5.0.3 has **no** `--force-cleanup` (added 5.1.15) and no tap trust (added 6.0) — passing `--force-cleanup` there aborts activation.
+  - History: before the per-host split both hosts carried `cleanup = "none"` + `extraFlags = [ "--zap" "--force-cleanup" ]` + a `trusted: true` `extraConfig` as a workaround for Homebrew 7 on nix-darwin 25.05. That is gone; do not reintroduce it.
 
 ### x86_64-darwin (Intel Mac) support
 - nixpkgs 25.05 and nix-darwin 25.05 fully support `x86_64-darwin`. MacBook Pro 2015 works fine.
+- **The Intel host is on a dead-end track (researched 2026-11-22):**
+  - nixpkgs 25.05 needs macOS 11.3+; **25.11 and later need macOS 14 Sonoma+**. A 2015 MacBook Pro officially tops out at macOS 12 Monterey, so unless it runs a newer macOS via OpenCore Legacy Patcher it cannot move past 25.05 (confirm with `sw_vers` on that machine before any upgrade).
+  - nixpkgs **26.05 is the last release with `x86_64-darwin`** (supported until end of 2026); 26.11 removes it. On 26.05 Intel needs `config.allowDeprecatedx86_64Darwin = true` to silence the warning.
+  - **Determinate Nix stopped shipping for Intel Macs at v3.13.0 (2025-11-10)**; Intel stays on ≤3.12.2.
+  - Consequence: "unified inputs" cannot survive an upgrade. m4Pro can go to 26.05; macbookPro must keep its own 25.05 inputs (per-host pinning) and receives no further updates there.
 - `nix-homebrew.enableRosetta` only applies to `aarch64-darwin`, is a no-op on Intel.
 
 ---
