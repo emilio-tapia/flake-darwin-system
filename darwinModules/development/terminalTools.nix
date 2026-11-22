@@ -2,7 +2,7 @@
 
 {
   options = {
-    terminalTools.enable = lib.mkEnableOption "Enable installation of development tools such as tmux, alacritty, git, nodejs, and python.";
+    terminalTools.enable = lib.mkEnableOption "Enable installation of terminal utilities (file managers, TUIs, CLI helpers)";
   };
 
   config = lib.mkIf config.terminalTools.enable {
@@ -49,7 +49,6 @@
       ticker #Terminal stock ticker with live updates and position tracking
       tldr #Simplified and community-driven man pages
       # pngoptimizer #PNG optimizer and converter
-      eza #Modern, maintained replacement for ls
       # percollate #tool to turn web pages into readable PDF, EPUB, HTML, or Markdown docs (depends on chromium, not available on aarch64-darwin)
       # lazyssh #Terminal-based SSH manager (not yet in nixpkgs-25.05, only unstable)
       # certificate-ripper #CLI tool to extract server certificates

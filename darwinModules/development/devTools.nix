@@ -13,7 +13,6 @@
       git
       # gitlogue
       devenv
-      pgcli #Command-line interface for PostgreSQL
       zizmor #Tool for finding security issues in GitHub Actions setups
 
       #SEARCH

@@ -2,7 +2,7 @@
 
 {
   options = {
-    cloudTools.enable = lib.mkEnableOption "Enable installation of development tools such as tmux, alacritty, git, nodejs, and python.";
+    cloudTools.enable = lib.mkEnableOption "Enable installation of cloud / infrastructure CLIs (awscli2)";
   };
 
   config = lib.mkIf config.cloudTools.enable {
