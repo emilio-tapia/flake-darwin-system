@@ -1,0 +1,29 @@
+name: Build m4Pro
+
+# Builds the m4Pro system (no activation) so a change, or a new flake.lock,
+# is known to evaluate and build before it reaches the machine.
+#
+# macbookPro is not built: it is x86_64-darwin on the frozen 25.05 release and
+# GitHub's macOS runners are Apple Silicon.
+#
+# Note: pull requests opened by GitHub Actions itself (update-flake-lock.yml)
+# do not trigger this workflow; that workflow runs the same build as its last
+# step instead.
+
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  m4Pro:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: DeterminateSystems/determinate-nix-action@v3
+      - name: Build darwinConfigurations.m4Pro
+        run: nix build .#darwinConfigurations.m4Pro.system --no-link --print-build-logs

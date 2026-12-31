@@ -1,0 +1,32 @@
+name: Update flake.lock
+
+# Opens a pull request on the 1st of every month with flake.lock updated.
+# Only the `current` release moves (m4Pro); the `*-legacy` inputs are pinned to
+# exact revisions in flake.nix, so macbookPro is never touched.
+#
+# Requires: Settings > Actions > General > "Allow GitHub Actions to create and
+# approve pull requests".
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 1 * *"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  lockfile:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: DeterminateSystems/determinate-nix-action@v3
+      - uses: DeterminateSystems/update-flake-lock@main
+        with:
+          pr-title: "chore(flake): update flake.lock"
+          pr-labels: dependencies
+      # PRs opened by this workflow do not trigger build.yml, so build here:
+      # a red run means the new lock does not build and the PR should wait.
+      - name: Build m4Pro with the updated lock
+        run: nix build .#darwinConfigurations.m4Pro.system --no-link --print-build-logs
