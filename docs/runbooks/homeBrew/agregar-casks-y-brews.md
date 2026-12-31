@@ -145,8 +145,7 @@ Convención del repo: comenta al lado qué es la tool si no es obvia por el nomb
 
 ### Cuándo aplica
 
-Cuando el nombre que añadiste tiene **barras**: `gromgit/brewtils/taproom`,
-`domcyrus/rustnet/rustnet`, `mikalv/mcdu/mcdu`. Eso significa que la fórmula no
+Cuando el nombre que añadiste tiene **barras**: `mikalv/mcdu/mcdu`. Eso significa que la fórmula no
 está en el tap oficial de Homebrew, sino en el repo de un tercero.
 
 ### Por qué falla
@@ -168,7 +167,7 @@ Depende del host, porque cada uno corre un Homebrew distinto:
   Brewfile generado lleva
 
   ```ruby
-  brew "gromgit/brewtils/taproom", trusted: true
+  brew "mikalv/mcdu/mcdu", trusted: true
   ```
 
   `brew bundle` aplica esos `trusted: true` **antes** de cargar nada, así que en
@@ -185,7 +184,7 @@ Si alguna vez necesitas hacerlo a mano (p. ej. un **cask** de un tap de
 terceros, que la derivación no cubre):
 
 ```bash
-brew trust --tap gromgit/brewtils domcyrus/rustnet mikalv/mcdu
+brew trust --tap mikalv/mcdu
 ```
 
 Acepta varios taps de una sola vez. Dos reglas:
@@ -224,8 +223,8 @@ brew bundle check --verbose \
 Con (b), silencio = todo confiado. Si algo falta, sale tal cual:
 
 ```
-Warning: Cannot check whether gromgit/brewtils/taproom is outdated because its tap
-is not trusted. Run `brew trust --formula gromgit/brewtils/taproom` to trust it.
+Warning: Cannot check whether mikalv/mcdu/mcdu is outdated because its tap
+is not trusted. Run `brew trust --formula mikalv/mcdu/mcdu` to trust it.
 ```
 
 > ⚠️ **`brew info` NO sirve para verificar esto.** Es tentador probar
@@ -345,29 +344,29 @@ brew list --cask | grep zed          # verificación
 
 ---
 
-### Ejemplo B — una fórmula de un tap de terceros: `taproom`
+### Ejemplo B — una fórmula de un tap de terceros: `mcdu`
 
 **Este es el caso que rompe el switch.** El nombre lleva barras
-(`gromgit/brewtils/taproom`) → tap de terceros → hay que confiarlo.
+(`mikalv/mcdu/mcdu`) → tap de terceros → hay que confiarlo.
 
 ```diff
   brews = [
     "poppler"
-+   "gromgit/brewtils/taproom"    # TUI interactivo para Homebrew
++   "mikalv/mcdu/mcdu"    # TUI interactivo para Homebrew
   ];
 ```
 
 Si haces el rebuild ahora mismo, revienta:
 
 ```
-Error: Refusing to load formula gromgit/brewtils/taproom from untrusted tap gromgit/brewtils
+Error: Refusing to load formula mikalv/mcdu/mcdu from untrusted tap mikalv/mcdu
 ```
 
 El fix, **antes** del switch:
 
 ```console
-$ brew trust --tap gromgit/brewtils
-Trusted tap: gromgit/brewtils
+$ brew trust --tap mikalv/mcdu
+Trusted tap: mikalv/mcdu
 ```
 
 Y compruebas que quedó:
@@ -376,8 +375,7 @@ Y compruebas que quedó:
 $ brew trust --json v1
 {
   "taps": [
-    "domcyrus/rustnet",
-    "gromgit/brewtils",
+    "mikalv/mcdu",
     "mikalv/mcdu"
   ],
   "formulae": [],
@@ -388,7 +386,7 @@ $ brew trust --json v1
 
 Ahora sí, `sudo darwin-rebuild switch --flake ~/.config/nix-darwin#m4Pro`.
 
-> No hace falta añadir `taps = [ "gromgit/brewtils" ]` al `.nix`: `brew bundle`
+> No hace falta añadir `taps = [ "mikalv/mcdu" ]` al `.nix`: `brew bundle`
 > crea el tap solo a partir del nombre completo. Lo único que le falta es tu
 > confianza.
 
@@ -399,9 +397,8 @@ Ahora sí, `sudo darwin-rebuild switch --flake ~/.config/nix-darwin#m4Pro`.
 Los tres taps de terceros que ya usa `m4Pro`, en un solo comando:
 
 ```console
-$ brew trust --tap gromgit/brewtils domcyrus/rustnet mikalv/mcdu
-Trusted tap: gromgit/brewtils
-Trusted tap: domcyrus/rustnet
+$ brew trust --tap mikalv/mcdu
+Trusted tap: mikalv/mcdu
 Trusted tap: mikalv/mcdu
 ```
 
@@ -462,6 +459,29 @@ está en el `.nix`, así que el próximo switch lo desinstala. Si lo quieres
 conservar, añádelo a `casks`.
 
 ---
+
+## Cuando una entrada existente deja de funcionar
+
+Los nombres de Homebrew cambian con el tiempo y el switch aborta en el paso
+`Homebrew bundle...` (todo lo posterior, incluido home-manager, no se activa).
+Tres casos vistos el 2026-12-31:
+
+| Síntoma en el switch | Causa | Arreglo |
+|----------------------|-------|---------|
+| `No available formula with the name "user/repo/x"` | La fórmula se mudó del tap de terceros a `homebrew/core` (pasó con `taproom` y `rustnet`) | Cambia la entrada a `"x"` y, **antes del switch**, `brew uninstall x`: Homebrew no instala el mismo nombre desde otro tap encima del anterior |
+| `Cask 'x' has been disabled because it is discontinued upstream` | El cask fue retirado (`buttercup`) | Ponlo en `none` con una nota |
+| `Warning: x was renamed to y` | Cask renombrado (`cursor` → `grok-build-app`). Solo es un aviso | Cambia la entrada a `y`. Ojo: al hacerlo `brew bundle` **actualiza** el cask aunque tenga auto-actualización |
+
+Para revisar todo lo declarado de una vez, sin tocar nada:
+
+```bash
+brew bundle check --verbose \
+  --file="$(grep -o '/nix/store/[a-z0-9]*-Brewfile' /run/current-system/activate | head -1)"
+brew doctor
+```
+
+`brew info` de un cask deshabilitado sale sin error; el estado está en
+`brew info --json=v2 --cask <x>` (`deprecated` / `disabled`).
 
 ## Troubleshooting
 

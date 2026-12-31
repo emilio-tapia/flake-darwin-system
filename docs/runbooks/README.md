@@ -28,8 +28,12 @@ docs/runbooks/
 │   └── dirsearch.md
 ├── devTools/         ← tools de darwinModules/development/devTools.nix
 │   └── ast-grep.md
-└── homeBrew/         ← lo declarado en darwinModules/homebrewPackages.nix
-    └── agregar-casks-y-brews.md
+├── homeBrew/         ← lo declarado en darwinModules/homebrewPackages.nix
+│   └── agregar-casks-y-brews.md
+├── maintenance/      ← lo declarado en darwinModules/maintenance.nix
+│   └── limpieza.md
+└── updates/          ← lo declarado en darwinModules/updates.nix
+    └── actualizar.md
 ```
 
 Además de runbooks de herramientas, esta carpeta admite **runbooks de flujo**:
@@ -43,6 +47,8 @@ a Homebrew sin romper el `darwin-rebuild`).
 | dirsearch   | Web — fuzzing de rutas/directorios | `customPackages.nix` | [customPackages/dirsearch.md](customPackages/dirsearch.md) |
 | ast-grep    | Dev — búsqueda/refactor por AST | `devTools.nix` | [devTools/ast-grep.md](devTools/ast-grep.md) |
 | Añadir cask / brew | Flujo — instalar apps vía Homebrew (incluye el `brew trust` que rompe el switch) | `homeBrew.nix` | [homeBrew/agregar-casks-y-brews.md](homeBrew/agregar-casks-y-brews.md) |
+| Limpieza de disco | Flujo — cachés y generaciones de Nix (comando `limpiar` + tareas mensuales) | `maintenance.nix` | [maintenance/limpieza.md](maintenance/limpieza.md) |
+| Actualizaciones | Flujo — update mensual preparado (comando `actualizar` + tarea mensual + PR en GitHub) | `updates.nix` | [updates/actualizar.md](updates/actualizar.md) |
 
 > ⚠️ Las herramientas ofensivas de esta carpeta son **solo para pruebas
 > autorizadas** (pentest con permiso, CTF, laboratorios propios). Escanear
