@@ -244,6 +244,59 @@
       };
     }; # https://github.com/aristocratos/btop#configurability
 
+    # --- Telemetry-free editors (replacing Cursor, now "Grok Build") ---
+
+    # VS Code built without Microsoft telemetry/branding. Extensions come from
+    # Open VSX.
+    vscodium = {
+      enable = true;
+      # Settings ported from Cursor (home_manager/vscodium-settings.json) plus
+      # telemetry off for the editor and for the extensions that have their
+      # own switch. settings.json is managed here, so it is read-only in the
+      # app: change it in the JSON file and switch.
+      # Extensions stay unmanaged (installed in the app from Open VSX).
+      profiles.default.userSettings =
+        builtins.fromJSON (builtins.readFile ./vscodium-settings.json) // {
+          "telemetry.telemetryLevel" = "off";
+          "telemetry.feedback.enabled" = false;
+          "redhat.telemetry.enabled" = false;
+          "gitlens.telemetry.enabled" = false;
+          "dart.analytics" = false;
+          # The app comes from Nix; its own updater cannot replace it.
+          "update.mode" = "none";
+        };
+
+      # Ported from Cursor's keybindings.json (minus its `composerMode.agent`).
+      profiles.default.keybindings = [
+        {
+          key = "ctrl+alt+cmd+up";
+          command = "workbench.action.terminal.toggleTerminal";
+          when = "terminal.active";
+        }
+        {
+          key = "ctrl+`";
+          command = "-workbench.action.terminal.toggleTerminal";
+          when = "terminal.active";
+        }
+      ];
+    };
+
+    # Zed ships with telemetry ON by default, so it is switched off here.
+    # mutableUserSettings (default) merges this into settings.json and keeps
+    # the file editable from the app.
+    zed-editor = {
+      enable = true;
+      userSettings = {
+        telemetry = {
+          diagnostics = false;
+          metrics = false;
+        };
+      };
+    };
+
+    # Terminal modal editor, no telemetry, LSP/tree-sitter built in.
+    helix.enable = true;
+
     neovim = {
       enable = true;
       # Defaults flipped to false in home-manager 26.05; keep the previous
