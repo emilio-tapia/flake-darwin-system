@@ -47,6 +47,8 @@ darwinModules/
   desktopApps.nix                  # GUI desktop applications (Nix-provided)
   fontPackage.nix                  # Font packages
   homebrewPackages.nix             # ALL casks/brews/MAS apps for ALL hosts: `"name" = both | onlyM4 | onlyIntel | none;`
+  maintenance.nix                  # `limpiar` + monthly launchd cleanup and Nix GC (m4Pro only)
+  updates.nix                      # `actualizar` + monthly prepared update: flake update, build, notify (m4Pro only)
 home_manager/
   emilio_m4Pro.nix                 # HM config for emilio on m4Pro
   admin_macbookPro.nix             # HM config for admin on macbookPro
@@ -120,6 +122,19 @@ docs/                              # Documentation (see §6)
   - **m4Pro**: self-updating Homebrew 7.x + nix-darwin 26.05. `cleanup = "zap"` generates `brew bundle --zap --force-cleanup` (the form Homebrew 7 requires). Every `brews`/`casks`/`taps` entry has a `trusted` option defaulting to `true`, which writes `trusted: true` into the Brewfile, so third-party taps (`user/repo/formula`) need no `brew trust` and no `extraConfig`. No `extraFlags` needed.
   - **macbookPro**: Homebrew pinned to 5.0.3 by nix-homebrew + nix-darwin 25.05. `cleanup` is `"none"` (see above); if ever re-enabled, `"zap"` generates `brew bundle --cleanup --zap`, which 5.0.3 still accepts. 5.0.3 has **no** `--force-cleanup` (added 5.1.15) and no tap trust (added 6.0) — passing `--force-cleanup` there aborts activation.
   - History: before the per-host split both hosts carried `cleanup = "none"` + `extraFlags = [ "--zap" "--force-cleanup" ]` + a `trusted: true` `extraConfig` as a workaround for Homebrew 7 on nix-darwin 25.05. That is gone; do not reintroduce it.
+
+### Homebrew entries that stop working (seen 2026-12-31)
+- A failing `brew bundle` aborts activation at "Homebrew bundle...": everything after it (home-manager, so HM apps and `programs.*`) is NOT applied and `/run/current-system` stays on the old generation. "The new apps don't appear" after a switch usually means this.
+- **Formula moved from a third-party tap to homebrew/core** (`taproom`, `rustnet`): changing the name in the `.nix` is not enough. Homebrew refuses to install the same name from another tap, so run `brew uninstall <formula>` before the switch.
+- **Disabled casks** (`buttercup`): `brew info --cask` prints normally for them. Check `deprecated`/`disabled` in `brew info --json=v2 --cask <name>` before adding a cask.
+- **Renamed casks** (`cursor` → `grok-build-app`): only a warning, but switching the entry to the new name makes `brew bundle` upgrade the cask even if it auto-updates (it replaced `Cursor.app` with `Grok Build.app` while Cursor was open).
+- Validate without sudo before asking the user to switch: build the system, take the Brewfile path from `<out>/activate`, run `brew bundle check --verbose --file=<Brewfile>` and `brew bundle cleanup --zap --file=<Brewfile>` (dry run without `--force`).
+
+### Maintenance and updates (m4Pro)
+- `nix.gc.automatic` is unavailable (Determinate manages Nix, `nix.enable` unset). `maintenance.nix` uses a root `launchd.daemons` job for system generations and a `launchd.user.agents` job running `limpiar` for user generations and caches. Use `/nix/var/nix/profiles/default/bin` (Determinate's Nix), not `pkgs.nix`.
+- Updates are prepared, not applied, automatically (`updates.nix`): an unattended root switch would run Homebrew `upgrade` + `zap` unsupervised. Determinate Nix itself is upgraded with `sudo determinate-nixd upgrade`, not by the flake.
+- A new file must be `git add`ed (or `git add -N`) before the flake can see it.
+- Runbooks: `docs/runbooks/maintenance/limpieza.md`, `docs/runbooks/updates/actualizar.md`.
 
 ### x86_64-darwin (Intel Mac) support
 - nixpkgs 25.05 and nix-darwin 25.05 fully support `x86_64-darwin`. MacBook Pro 2015 works fine.
