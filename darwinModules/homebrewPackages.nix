@@ -6,7 +6,7 @@
 #
 #   "bruno"          = both;       # m4Pro and macbookPro
 #   "docker-desktop" = onlyM4;     # m4Pro only
-#   "sourcetree"     = onlyIntel;  # macbookPro only
+#   "iina"           = onlyIntel;  # macbookPro only
 #   "tradingview"    = none;       # declared but installed nowhere
 #
 # To enable/disable a package on a host, change the value on its line.
@@ -33,12 +33,15 @@ let
   # ---------------------------------------------------------------- GUI apps
   casks = {
     # Development
-    "cursor" = both;
+    "grok-build-app" = both; # Cursor: the cask `cursor` was renamed upstream
     "bruno" = both;
     "docker-desktop" = onlyM4; # needs macOS 14+
     "camunda-modeler" = onlyM4; # needs macOS 13+ (macbookPro is on 12)
-    "royal-tsx" = onlyM4;
-    "sourcetree" = onlyIntel;
+    "royal-tsx" = none;
+    "sourcetree" = both;
+    "android-studio" = onlyM4;
+    "arduino-ide" = onlyM4;
+    "cmux" = onlyM4; # Ghostty-based terminal for AI coding agents
     "android-platform-tools" = onlyM4; # adb / fastboot
     "httpie-desktop" = none; # (the old cask name `httpie` no longer exists)
     "cool-retro-term" = none; # cask disabled upstream by Homebrew
@@ -49,6 +52,7 @@ let
 
     # Browsers
     "google-chrome" = onlyM4; # needs macOS 13+ (macbookPro is on 12)
+    "brave-browser" = onlyM4;
 
     # Design
     "figma" = both;
@@ -57,15 +61,19 @@ let
 
     # Media
     "iina" = onlyIntel;
-    "losslesscut" = onlyIntel;
-    "handbrake-app" = onlyIntel;
-    "focusrite-control" = onlyM4;
+    "losslesscut" = none;
+    "handbrake-app" = none;
+    "focusrite-control" = both;
+    "sysex-librarian" = onlyM4; # MIDI SysEx dumps
+    "4k-video-downloader" = onlyM4;
+    "4k-video-downloader+" = onlyM4;
 
     # Productivity
     "obsidian" = both;
     "handy" = onlyM4; # speech-to-text / dictado (cjpais, handy.computer); macOS 13+
     "typewhisper" = onlyM4; # needs macOS 14+
     "stirling-pdf" = onlyM4;
+    "zoom" = onlyM4;
 
     # Utilities
     "google-drive" = onlyM4; # needs macOS 13+ (macbookPro is on 12)
@@ -75,10 +83,12 @@ let
     "advanced-renamer" = onlyM4;
     "qlmarkdown" = onlyM4;
     "appcleaner" = none; # installed by Nix (desktopApps.nix)
-    "sync" = none;
+    "sync" = onlyM4;
+    "the-unarchiver" = onlyM4;
+    "buttercup" = none; # cask disabled by Homebrew 2026-07-22 (discontinued upstream)
 
     # Finance
-    "tradingview" = none;
+    "tradingview" = onlyM4;
   };
 
   # --------------------------------------------------------------- CLI tools
@@ -99,10 +109,10 @@ let
     "dnspyre" = both; # high QPS DNS benchmark
     "cronboard" = both; # manage cron jobs locally and on servers
     "gittype" = both; # code-typing game using your own source code
+    "rustnet" = both; # network monitor TUI (moved from domcyrus/rustnet to homebrew/core)
+    "taproom" = both; # TUI for Homebrew (moved from gromgit/brewtils to homebrew/core)
 
     # Third-party taps
-    "gromgit/brewtils/taproom" = both;
-    "domcyrus/rustnet/rustnet" = both;
     "mikalv/mcdu/mcdu" = both;
     "chojs23/tap/ec" = none; # native 3-way git conflict resolver
     "marcus/tap/sidecar" = none; # TUI dashboard for AI coding agents
