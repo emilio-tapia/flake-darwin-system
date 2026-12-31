@@ -32,4 +32,12 @@
   cloudTools.enable = true;       # darwinModules/development/cloudTools.nix
   customPackages.enable = true;   # darwinModules/development/customPackages.nix
   homebrew.enable = true;         # ./homeBrew.nix (activation settings + packages)
+  maintenance.enable = true;      # darwinModules/maintenance.nix (monthly cleanup + Nix GC)
+  updates.enable = true;          # darwinModules/updates.nix (monthly prepared update + `actualizar`)
+
+  # sudo with Touch ID instead of the password (also inside tmux, via reattach).
+  security.pam.services.sudo_local = {
+    touchIdAuth = true;
+    reattach = true;
+  };
 }

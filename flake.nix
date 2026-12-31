@@ -109,6 +109,8 @@
           ./darwinModules/desktopApps.nix
           ./darwinModules/fontPackage.nix
           ./darwinModules/homebrewPackages.nix
+          ./darwinModules/maintenance.nix
+          ./darwinModules/updates.nix
         ] ++ devModules ++ extraModules ++ [
           ({ config, pkgs, ... }: {
 
