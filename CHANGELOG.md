@@ -6,6 +6,21 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ## [Unreleased]
 
+## [2.1.0] — 2026-12-31
+
+### Added
+- `darwinModules/maintenance.nix`: comando `limpiar` y tareas mensuales de launchd en m4Pro (cachés de gestores de paquetes, navegadores y apps; generaciones de Nix de más de 30 días + GC)
+- `darwinModules/updates.nix`: comando `actualizar` y agente mensual que actualiza `flake.lock`, compila y notifica el diff sin activar nada; avisa de versiones nuevas de Determinate Nix
+- `sudo` con Touch ID en m4Pro (también dentro de tmux)
+- Workflows de GitHub: PR mensual con `flake.lock` actualizado y compilación de m4Pro en PRs y `master`
+- Editores sin telemetría en m4Pro: VSCodium (ajustes declarados, portados de Cursor), Zed (telemetría apagada) y Helix
+- Casks en m4Pro que estaban instalados a mano: `brave-browser`, `zoom`, `the-unarchiver`, `android-studio`, `arduino-ide`, `cmux`, `sync`, `tradingview`, `sysex-librarian`, `4k-video-downloader`, `4k-video-downloader+`; `sourcetree` en ambos hosts
+- Runbooks `maintenance/limpieza.md` y `updates/actualizar.md`
+
+### Fixed
+- El switch abortaba en Homebrew: `taproom` y `rustnet` pasan de sus taps de terceros a `homebrew/core`
+- Cask `cursor` renombrado a `grok-build-app` (nombre nuevo upstream)
+
 ## [2.0.0] — 2026-11-22
 
 ### Added
